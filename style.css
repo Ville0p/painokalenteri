@@ -329,6 +329,7 @@ dialog label { display: block; color: var(--harmaa); margin-bottom: 4px; }
 .info-teksti p:last-child { margin-bottom: 0; }
 .info-teksti ul { margin: 0 0 8px; padding-left: 18px; }
 .info-teksti li { margin-bottom: 4px; }
+.info-teksti a { color: var(--teema-tumma); font-weight: 700; }
 .info-teksti .ohje {
   margin-top: 8px;
   border-top: 1px solid var(--teema);
