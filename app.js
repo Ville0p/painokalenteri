@@ -76,6 +76,10 @@ function solu(teksti, luokka) {
 
 function piirra() {
   $('otsikko').textContent = `${KUUKAUDET[kuukausi]} ${vuosi}`;
+  // Kuukauden omat pastellivärit (style.css) ja puhelimen yläpalkin väri
+  document.documentElement.dataset.kk = kuukausi + 1;
+  document.querySelector('meta[name="theme-color"]').content =
+    getComputedStyle(document.documentElement).getPropertyValue('--teema').trim();
   const lista = $('lista');
   lista.replaceChildren();
 
