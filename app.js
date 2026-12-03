@@ -357,7 +357,7 @@ function lueKopio(d) {
 }
 
 // Vertaa tuotuja merkintöjä (tiedosto tai pilvi) laitteen merkintöihin ja palauttaa tarvittavat
-// muutokset. Jos samalle päivälle on eri paino, käyttäjä valitsee kumpi jää.
+// muutokset. Jos samalle päivälle on eri paino, käyttäjä valitsee yhdellä napilla, kumman painot jäävät.
 // Liikuntamerkinnät yhdistetään (kumpi tahansa riittää). Peruttaessa palauttaa null.
 async function yhdista(uudet, lahde) {
   const muutokset = [];
@@ -371,48 +371,24 @@ async function yhdista(uudet, lahde) {
   }
   if (!ristiriidat.length) return muutokset;
 
-  const valinnat = await kysyRistiriidat(ristiriidat.sort(), uudet.painot, lahde);
-  if (!valinnat) return null;
-  for (const a of ristiriidat) {
-    if (valinnat[a] === 'uusi') muutokset.push(['painot', a, uudet.painot[a]]);
-  }
+  const valinta = await kysyRistiriidat(ristiriidat.length, lahde);
+  if (!valinta) return null;
+  if (valinta === 'uusi') for (const a of ristiriidat) muutokset.push(['painot', a, uudet.painot[a]]);
   return muutokset;
 }
 
-// Näyttää valintaikkunan; palauttaa { päivä: 'laite' | 'uusi' } tai null, jos peruttiin.
-function kysyRistiriidat(paivat, uudetPainot, lahde) {
-  const lista = $('ristiriita-lista');
-  lista.replaceChildren();
-  for (const a of paivat) {
-    const rivi = document.createElement('fieldset');
-    const otsikko = document.createElement('legend');
-    otsikko.textContent = pitkaPvm(a);
-    rivi.append(otsikko);
-    for (const [arvo, nimi, kg] of [['laite', 'Tämä laite', painot[a]], ['uusi', lahde, uudetPainot[a]]]) {
-      const label = document.createElement('label');
-      const r = document.createElement('input');
-      r.type = 'radio';
-      r.name = a;
-      r.value = arvo;
-      r.checked = arvo === 'laite';
-      const b = document.createElement('b');
-      b.textContent = `${muotoile(kg)} kg`;
-      label.append(r, ` ${nimi}: `, b);
-      rivi.append(label);
-    }
-    lista.append(rivi);
-  }
-
+// Palauttaa 'laite' tai 'uusi', tai null, jos peruttiin.
+function kysyRistiriidat(maara, lahde) {
+  const paivaa = maara === 1 ? '1 päivälle' : `${maara} päivälle`;
+  const missa = lahde === 'Pilvi' ? 'pilvessä' : 'tiedostossa';
+  $('ristiriita-teksti').textContent = `${paivaa} on eri paino tällä laitteella ja ${missa}. `
+    + 'Valitse, kumman painot jäävät. Muut merkinnät yhdistetään.';
+  $('ristiriita-uusi').textContent = lahde === 'Pilvi' ? 'Pidä pilven painot' : 'Pidä tiedoston painot';
   const ikkuna = $('ristiriidat');
   return new Promise((valmis) => {
-    $('ristiriita-lomake').onsubmit = (e) => {
-      e.preventDefault();
-      const valinnat = {};
-      for (const a of paivat) valinnat[a] = lista.querySelector(`input[name="${a}"]:checked`).value;
-      ikkuna.onclose = null;
-      ikkuna.close();
-      valmis(valinnat);
-    };
+    const valitse = (v) => { ikkuna.onclose = null; ikkuna.close(); valmis(v); };
+    $('ristiriita-laite').onclick = () => valitse('laite');
+    $('ristiriita-uusi').onclick = () => valitse('uusi');
     $('ristiriita-peruuta').onclick = () => ikkuna.close();
     ikkuna.onclose = () => valmis(null); // Peruuta tai Esc
     ikkuna.showModal();

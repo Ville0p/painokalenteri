@@ -93,7 +93,7 @@
               <li>Kirjautuminen on vapaaehtoista. Ilman sitä mitään ei lähetetä minnekään.</li>
               <li><b>Merkintäsi ovat vain sinun.</b> Ne salataan tällä laitteella salauslauseellasi ennen kuin ne lähtevät pilveen. Pilvessä on vain lukukelvotonta salattua tekstiä, eikä sitä voi avata kukaan muu: ei Google, ei sovelluksen ylläpitäjä eikä muut käyttäjät. Ylläpitäjä näkee ainoastaan, millä sähköpostilla on kirjauduttu.</li>
               <li>Salauslause kysytään ensimmäisellä kirjautumisella kullakin laitteella. Selaimesi voi ehdottaa sen ja muistaa sen puolestasi (Googlen tai Applen salasanojen hallinta), jolloin sitä ei tarvitse kirjoittaa. Sovellus ei lähetä lausetta minnekään, joten sitä ei voi palauttaa. Jos unohdat sen, voit aloittaa pilven alusta uudella lauseella; laitteella ja varmuuskopioissa olevat merkinnät säilyvät.</li>
-              <li>Ensimmäisellä kerralla laitteen ja pilven merkinnät yhdistetään. Jos samalle päivälle on eri paino, saat valita, kumpi jää.</li>
+              <li>Ensimmäisellä kerralla laitteen ja pilven merkinnät yhdistetään. Jos joillekin päiville on eri paino, valitset yhdellä napilla, kummat painot jäävät.</li>
               <li>Kun kirjaudut ulos, merkinnät jäävät myös laitteelle.</li>
             </ul>
           </details>
@@ -124,16 +124,13 @@
   </dialog>
 
   <dialog id="ristiriidat">
-    <form id="ristiriita-lomake" method="dialog">
-      <h3>Eri paino samalle päivälle</h3>
-      <p class="selite">Valitse, kumpi paino jätetään.</p>
-      <div id="ristiriita-lista" class="ristiriita-lista"></div>
-      <div class="napit">
-        <button id="ristiriita-peruuta" type="button" class="toissijainen">Peruuta</button>
-        <span class="vali"></span>
-        <button type="submit">Yhdistä</button>
-      </div>
-    </form>
+    <h3>Kummat painot jätetään?</h3>
+    <p id="ristiriita-teksti" class="selite"></p>
+    <div class="napit valinnat">
+      <button id="ristiriita-laite" type="button">Pidä tämän laitteen painot</button>
+      <button id="ristiriita-uusi" type="button">Pidä pilven painot</button>
+      <button id="ristiriita-peruuta" type="button" class="toissijainen">Peruuta</button>
+    </div>
   </dialog>
 
   <dialog id="salaus">
