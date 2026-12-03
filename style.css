@@ -19,6 +19,8 @@
   --teema-haalea: #f4f1fb;
   --teema-tumma: #5f5496;   /* nuolet ja korostukset, kontrasti valkoisella > 6:1 */
   --tanaan: #e4f0fa;
+  --toinen: #e4efcc;        /* kuukauden toinen väri: sarakeotsikot, raidat, yhteenveto */
+  --toinen-haalea: #f6faec;
   --minttu: #d6f1e1;
   --minttu-tumma: #23663f;
   --persikka: #fbe0d6;
@@ -31,19 +33,19 @@
   --punainen: #b3261e;
 }
 
-/* Kuukausien pastellit: teema, haalea, tumma (teksti/nuolet) ja tämän päivän rivi */
-[data-kk="1"]  { --teema: #d6e6f5; --teema-haalea: #f0f6fc; --teema-tumma: #355f8a; --tanaan: #e6eefa; } /* pakkasen sininen */
-[data-kk="2"]  { --teema: #f5d6e2; --teema-haalea: #fcf0f5; --teema-tumma: #8a3d5e; --tanaan: #fae6ee; } /* ystävänpäivän roosa */
-[data-kk="3"]  { --teema: #ddd6f3; --teema-haalea: #f4f1fb; --teema-tumma: #5f5496; --tanaan: #ebe6f8; } /* laventeli */
-[data-kk="4"]  { --teema: #f6ecc0; --teema-haalea: #fdf9ea; --teema-tumma: #6f5a10; --tanaan: #fbf3d4; } /* pääsiäisen keltainen */
-[data-kk="5"]  { --teema: #f8dcd2; --teema-haalea: #fdf2ee; --teema-tumma: #8a4530; --tanaan: #fbe8e0; } /* omenankukka */
-[data-kk="6"]  { --teema: #d4efd6; --teema-haalea: #eff9f0; --teema-tumma: #2f6b3a; --tanaan: #e3f4e5; } /* alkukesän vihreä */
-[data-kk="7"]  { --teema: #cdeef0; --teema-haalea: #edf9fa; --teema-tumma: #1f6a70; --tanaan: #ddf3f5; } /* järven turkoosi */
-[data-kk="8"]  { --teema: #d9dcf4; --teema-haalea: #f1f2fc; --teema-tumma: #444f96; --tanaan: #e6e8f8; } /* mustikka */
-[data-kk="9"]  { --teema: #f5e3b8; --teema-haalea: #fdf6e6; --teema-tumma: #74510f; --tanaan: #faeccc; } /* syksyn kulta */
-[data-kk="10"] { --teema: #f3d3c6; --teema-haalea: #fcefe9; --teema-tumma: #8f3b24; --tanaan: #f9e2d8; } /* ruska */
-[data-kk="11"] { --teema: #dfe3ea; --teema-haalea: #f4f6f9; --teema-tumma: #4a5568; --tanaan: #e8ecf2; } /* marraskuun harmaa */
-[data-kk="12"] { --teema: #f3d0d0; --teema-haalea: #fcefef; --teema-tumma: #2f6b45; --tanaan: #e3f2e6; } /* joulun punainen ja vihreä */
+/* Kuukausien pastellit: teema, haalea, tumma (teksti/nuolet), tämän päivän rivi ja toinen väri */
+[data-kk="1"]  { --teema: #d6e6f5; --teema-haalea: #f0f6fc; --teema-tumma: #355f8a; --tanaan: #e6eefa; --toinen: #e6e1f0; --toinen-haalea: #f6f4fa; } /* pakkasen sininen + lumen hopea */
+[data-kk="2"]  { --teema: #f5d6e2; --teema-haalea: #fcf0f5; --teema-tumma: #8a3d5e; --tanaan: #fae6ee; --toinen: #e4d6f2; --toinen-haalea: #f6f0fb; } /* ystävänpäivän roosa + lila */
+[data-kk="3"]  { --teema: #ddd6f3; --teema-haalea: #f4f1fb; --teema-tumma: #5f5496; --tanaan: #ebe6f8; --toinen: #e4efcc; --toinen-haalea: #f6faec; } /* laventeli + kevään vihreä */
+[data-kk="4"]  { --teema: #f6ecc0; --teema-haalea: #fdf9ea; --teema-tumma: #6f5a10; --tanaan: #fbf3d4; --toinen: #e2d8f2; --toinen-haalea: #f5f1fb; } /* pääsiäisen keltainen + pääsiäisen lila */
+[data-kk="5"]  { --teema: #f8dcd2; --teema-haalea: #fdf2ee; --teema-tumma: #8a4530; --tanaan: #fbe8e0; --toinen: #dcefd2; --toinen-haalea: #f2f9ee; } /* omenankukka + lehtivihreä */
+[data-kk="6"]  { --teema: #d4efd6; --teema-haalea: #eff9f0; --teema-tumma: #2f6b3a; --tanaan: #e3f4e5; --toinen: #f7efc2; --toinen-haalea: #fdf9e8; } /* alkukesän vihreä + voikukka */
+[data-kk="7"]  { --teema: #cdeef0; --teema-haalea: #edf9fa; --teema-tumma: #1f6a70; --tanaan: #ddf3f5; --toinen: #f8d8d6; --toinen-haalea: #fdf0ef; } /* järven turkoosi + mansikka */
+[data-kk="8"]  { --teema: #d9dcf4; --teema-haalea: #f1f2fc; --teema-tumma: #444f96; --tanaan: #e6e8f8; --toinen: #f3d6dc; --toinen-haalea: #fcf0f2; } /* mustikka + puolukka */
+[data-kk="9"]  { --teema: #f5e3b8; --teema-haalea: #fdf6e6; --teema-tumma: #74510f; --tanaan: #faeccc; --toinen: #f2d4cc; --toinen-haalea: #fbefeb; } /* syksyn kulta + ruskan punainen */
+[data-kk="10"] { --teema: #f3d3c6; --teema-haalea: #fcefe9; --teema-tumma: #8f3b24; --tanaan: #f9e2d8; --toinen: #f5e6bf; --toinen-haalea: #fcf6e7; } /* ruska + kurpitsa */
+[data-kk="11"] { --teema: #dfe3ea; --teema-haalea: #f4f6f9; --teema-tumma: #4a5568; --tanaan: #e8ecf2; --toinen: #f5e2d2; --toinen-haalea: #fcf4ec; } /* marraskuun harmaa + kynttilänvalo */
+[data-kk="12"] { --teema: #f3d0d0; --teema-haalea: #fcefef; --teema-tumma: #2f6b45; --tanaan: #fbf0d0; --toinen: #d6ecd9; --toinen-haalea: #eef7ef; } /* joulun punainen + kuusenvihreä, tänään kultainen */
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -104,12 +106,12 @@ button { font: inherit; cursor: pointer; color: inherit; }
   padding: 0 8px 0 4px;
   border-top: 1px solid var(--raja);
 }
-#lista .rivi:nth-child(even) { background: #faf9fd; }
+#lista .rivi:nth-child(even) { background: color-mix(in srgb, var(--toinen-haalea) 60%, white); }
 #lista .rivi.tanaan { background: var(--tanaan); }
 .otsakkeet {
   border-top: none;
   min-height: 36px;
-  background: var(--teema-haalea);
+  background: var(--toinen);
   font-size: 15px;
   color: var(--harmaa);
 }
@@ -167,7 +169,7 @@ button { font: inherit; cursor: pointer; color: inherit; }
 
 .yhteenveto {
   margin-top: 16px;
-  background: var(--teema-haalea);
+  background: var(--toinen-haalea);
   border-radius: 12px;
   padding: 12px 16px;
 }
