@@ -572,12 +572,6 @@ $('tekoaly-sulje').addEventListener('click', () => $('tekoaly').close());
 // ---- Ohjeet ----
 
 $('info-nappi').addEventListener('click', () => naytaOhjeet($('info').hidden));
-// Varmuuskopio-rivin i-merkki avaa valikon ja ohjeet suoraan.
-$('info-merkki').addEventListener('click', (e) => {
-  e.preventDefault();
-  $('info-merkki').closest('details').open = true;
-  naytaOhjeet(true);
-});
 function naytaOhjeet(auki) {
   $('info').hidden = !auki;
   $('info-nappi').setAttribute('aria-expanded', String(auki));
@@ -790,7 +784,7 @@ if (localStorage.getItem(PILVI_AVAIN)) {
 }
 
 // Lippunappi vaihtaa kielen; valinta muistetaan tällä laitteella.
-// Lippunappi avaa kielivalikon. Sivu ladataan uudelleen, mutta Varmuuskopio-valikko,
+// Lippunappi avaa kielivalikon. Sivu ladataan uudelleen, mutta Asetukset-valikko,
 // ohjeet ja vierityskohta pysyvät ennallaan.
 $('kieli').addEventListener('click', (e) => {
   e.stopPropagation();
