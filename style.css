@@ -1,15 +1,9 @@
-/* Carlito (SIL OFL -lisenssi, ks. fonts/OFL.txt) */
+/* Inter (SIL OFL -lisenssi, ks. fonts/OFL.txt). Muuttuva fontti: kaikki paksuudet samassa tiedostossa. */
 @font-face {
-  font-family: 'Carlito';
-  font-weight: 400;
+  font-family: 'Inter';
+  font-weight: 100 900;
   font-display: swap;
-  src: url(fonts/carlito-400.woff2) format('woff2');
-}
-@font-face {
-  font-family: 'Carlito';
-  font-weight: 700;
-  font-display: swap;
-  src: url(fonts/carlito-700.woff2) format('woff2');
+  src: url(fonts/inter.woff2) format('woff2');
 }
 
 /* Pehmeät pastellit; tekstit tummia, jotta ne erottuvat hyvin */
@@ -53,8 +47,8 @@ html { -webkit-text-size-adjust: 100%; }
 
 body {
   margin: 0;
-  font-family: Carlito, Calibri, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  font-size: 20px;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 18px;
   color: var(--teksti);
   background: var(--tausta);
   -webkit-tap-highlight-color: transparent;
@@ -112,7 +106,7 @@ button { font: inherit; cursor: pointer; color: inherit; }
   border-top: none;
   min-height: 36px;
   background: var(--toinen);
-  font-size: 15px;
+  font-size: 13px;
   color: var(--harmaa);
 }
 .otsakkeet span:first-child { padding-left: 8px; }
@@ -132,15 +126,15 @@ button { font: inherit; cursor: pointer; color: inherit; }
   text-align: left;
   white-space: nowrap;
 }
-.muokkaa b { font-size: 18px; min-width: 2.8em; }
-.vp { font-size: 17px; color: var(--harmaa); overflow: hidden; text-overflow: ellipsis; }
+.muokkaa b { font-size: 16px; min-width: 3em; }
+.vp { font-size: 15px; color: var(--harmaa); overflow: hidden; text-overflow: ellipsis; }
 .vp.vkl { color: var(--teema-tumma); }
-.paino { font-weight: 700; font-size: 18px; cursor: pointer; }
+.paino { font-weight: 700; font-size: 17px; cursor: pointer; }
 .tyhja { color: #b9b5c6; cursor: pointer; }
 
 .lappu {
   display: inline-block;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 700;
   padding: 2px 7px;
   border-radius: 999px;
