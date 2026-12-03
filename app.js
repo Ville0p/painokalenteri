@@ -1,10 +1,11 @@
 // Painokalenteri: merkinnät tallentuvat tämän laitteen selaimeen (localStorage).
 // Painot: { "2026-12-02": 82.4, ... }, liikunta: { "2026-12-01": true, ... }
-// Kirjautuessa (pilvi.js) samat merkinnät synkronoidaan lisäksi Firestoreen.
+// Kirjautuessa (pilvi.js) samat merkinnät synkronoidaan lisäksi Firestoreen salattuina.
 
 const AVAIN = 'painokalenteri.painot';
 const LIIKUNTA_AVAIN = 'painokalenteri.liikunta';
 const PILVI_AVAIN = 'painokalenteri.pilvi'; // '1' = kirjautunut; vain silloin Firebase ladataan
+const SALAUS_AVAIN = 'painokalenteri.salaus'; // { uid, raaka }: salausavain, ettei lausetta kysytä joka kerta
 const KUUKAUDET = ['Tammikuu', 'Helmikuu', 'Maaliskuu', 'Huhtikuu', 'Toukokuu', 'Kesäkuu',
   'Heinäkuu', 'Elokuu', 'Syyskuu', 'Lokakuu', 'Marraskuu', 'Joulukuu'];
 const VIIKONPAIVAT = ['Sunnuntai', 'Maanantai', 'Tiistai', 'Keskiviikko', 'Torstai', 'Perjantai', 'Lauantai'];
@@ -540,17 +541,126 @@ function paivitaTili() {
 }
 
 // Pilven muutokset (myös muilta laitteilta) korvaavat laitteen merkinnät.
+let kierros = 0; // purku on asynkroninen: vain uusin tilannekuva otetaan käyttöön
 function aloitaSynkronointi(k) {
   kayttaja = k;
   localStorage.setItem(PILVI_AVAIN, '1');
-  pilvi.kuuntele((data) => {
-    const d = lueKopio(data);
-    painot = d.painot;
-    liikunta = d.liikunta;
+  pilvi.kuuntele(async (data) => {
+    const n = ++kierros;
+    const d = await pilvi.puraKaikki(data);
+    if (n !== kierros || !kayttaja) return;
+    if (!d) { // salauslause vaihdettu toisella laitteella
+      await kirjauduUlos();
+      ilmoita('Salauslause on vaihtunut. Kirjaudu uudelleen. Merkinnät jäivät tälle laitteelle.');
+      return;
+    }
+    const uudet = lueKopio(d);
+    painot = uudet.painot;
+    liikunta = uudet.liikunta;
     tallenna();
     piirra();
   });
   paivitaTili();
+}
+
+function tallennettuAvain(uid) {
+  try {
+    const t = JSON.parse(localStorage.getItem(SALAUS_AVAIN));
+    return t?.uid === uid ? t.raaka : null;
+  } catch { return null; }
+}
+
+// Kysyy salauslauseen. tila 'uusi' = luodaan, 'avaa' = olemassa olevan avaimen lause.
+// Palauttaa { raaka, avain, uusi } tai null, jos peruttiin.
+function kysySalauslause(tila, avain, email) {
+  const ikkuna = $('salaus');
+  $('salaus-tunnus').value = email;
+  const asetaTila = (t) => {
+    tila = t;
+    const uusi = t === 'uusi';
+    $('salaus-otsikko').textContent = uusi ? 'Luo salauslause' : 'Kirjoita salauslause';
+    $('salaus-uusi').hidden = !uusi;
+    $('salaus-avaa').hidden = uusi;
+    $('salaus-unohdin').hidden = uusi;
+    $('salaus-toisto-rivi').hidden = !uusi;
+    $('salaus-lause').autocomplete = uusi ? 'new-password' : 'current-password';
+    $('salaus-ok').textContent = uusi ? 'Luo' : 'Avaa';
+    $('salaus-virhe').hidden = true;
+    $('salaus-lause').value = $('salaus-toisto').value = '';
+  };
+  const virhe = (t) => { $('salaus-virhe').textContent = t; $('salaus-virhe').hidden = false; };
+  asetaTila(tila);
+
+  return new Promise((valmis) => {
+    let uusiAlusta = false;
+    $('salaus-unohdin').onclick = () => {
+      if (!confirm('Pilveen tallennetut merkinnät poistetaan, ja luot uuden salauslauseen. '
+        + 'Tämän laitteen merkinnät säilyvät ja tallentuvat pilveen uudella lauseella. Jatketaanko?')) return;
+      uusiAlusta = true;
+      asetaTila('uusi');
+      $('salaus-lause').focus();
+    };
+    $('salaus-lomake').onsubmit = async (e) => {
+      e.preventDefault();
+      const lause = $('salaus-lause').value;
+      if (tila === 'uusi') {
+        if (lause.length < 8) { virhe('Salauslauseessa pitää olla vähintään 8 merkkiä.'); return; }
+        if (lause !== $('salaus-toisto').value) { virhe('Salauslauseet eivät täsmää.'); return; }
+      }
+      $('salaus-ok').disabled = true;
+      $('salaus-ok').textContent = tila === 'uusi' ? 'Luodaan…' : 'Avataan…';
+      let tulos = null;
+      try {
+        if (tila === 'uusi') tulos = { ...(await pilvi.uusiAvain(lause)), uusi: true };
+        else {
+          const raaka = await pilvi.avaaAvain(lause, avain);
+          if (raaka) tulos = { raaka, avain, uusi: false };
+        }
+      } catch { /* käsitellään alla */ }
+      $('salaus-ok').disabled = false;
+      $('salaus-ok').textContent = tila === 'uusi' ? 'Luo' : 'Avaa';
+      if (!tulos) { virhe(tila === 'uusi' ? 'Salauslauseen luonti ei onnistunut.' : 'Väärä salauslause.'); return; }
+      if (uusiAlusta) tulos.uusi = true;
+      ikkuna.onclose = null;
+      ikkuna.close();
+      valmis(tulos);
+    };
+    $('salaus-peruuta').onclick = () => ikkuna.close();
+    ikkuna.onclose = () => valmis(null);
+    ikkuna.showModal();
+    $('salaus-lause').focus();
+  });
+}
+
+// Avaa (tai luo) salauksen, yhdistää laitteen ja pilven merkinnät ja aloittaa synkronoinnin.
+async function yhdistaPilveen(p, k) {
+  const pilvessa = await p.lue();
+  const salaus = await kysySalauslause(pilvessa?.avain ? 'avaa' : 'uusi', pilvessa?.avain, k.email);
+  if (!salaus) {
+    await p.ulos();
+    localStorage.removeItem(PILVI_AVAIN);
+    ilmoita('Kirjautuminen peruttu, mitään ei muutettu.');
+    return;
+  }
+  await p.asetaAvain(salaus.raaka);
+  // Pilven merkinnät: salatut, tai aiemman version salaamattomat (ne korvataan salatuilla).
+  let vanhat = null;
+  if (!salaus.uusi) vanhat = await p.puraKaikki(pilvessa);
+  else if (pilvessa?.painot) vanhat = pilvessa;
+  if (vanhat) {
+    const muutokset = await yhdista(lueKopio(vanhat), 'Pilvi');
+    if (!muutokset) {
+      await p.ulos();
+      localStorage.removeItem(PILVI_AVAIN);
+      ilmoita('Kirjautuminen peruttu, mitään ei muutettu.');
+      return;
+    }
+    kirjaa(muutokset, { pilveen: false });
+  }
+  await p.kirjoitaKaikki(salaus.avain, { painot, liikunta });
+  localStorage.setItem(SALAUS_AVAIN, JSON.stringify({ uid: k.uid, raaka: salaus.raaka }));
+  aloitaSynkronointi(k);
+  ilmoita('Kirjautunut. Merkinnät synkronoituvat nyt salattuina kaikille laitteillesi.');
 }
 
 async function kirjaudu() {
@@ -571,24 +681,20 @@ async function kirjaudu() {
     return;
   }
   try {
-    // Ensimmäinen kirjautuminen tällä laitteella: yhdistetään laitteen ja pilven merkinnät.
-    const pilvessa = await p.lue();
-    if (pilvessa) {
-      const muutokset = await yhdista(lueKopio(pilvessa), 'Pilvi');
-      if (!muutokset) {
-        await p.ulos();
-        ilmoita('Kirjautuminen peruttu, mitään ei muutettu.');
-        return;
-      }
-      kirjaa(muutokset, { pilveen: false });
-    }
-    await p.kirjoitaKaikki({ painot, liikunta });
-    aloitaSynkronointi(k);
-    ilmoita('Kirjautunut. Merkinnät synkronoituvat nyt kaikille laitteillesi.');
+    await yhdistaPilveen(p, k);
   } catch {
     await p.ulos().catch(() => {});
+    localStorage.removeItem(PILVI_AVAIN);
     ilmoita('Pilveen yhdistäminen ei onnistunut. Yritä uudelleen.');
   }
+}
+
+async function kirjauduUlos() {
+  await pilvi.ulos();
+  kayttaja = null;
+  localStorage.removeItem(PILVI_AVAIN);
+  localStorage.removeItem(SALAUS_AVAIN);
+  paivitaTili();
 }
 
 $('google').addEventListener('click', () => {
@@ -599,20 +705,24 @@ $('google').addEventListener('click', () => {
 $('tili-sulje').addEventListener('click', () => $('tili').close());
 $('tili-ulos').addEventListener('click', async () => {
   $('tili').close();
-  await pilvi.ulos();
-  kayttaja = null;
-  localStorage.removeItem(PILVI_AVAIN);
-  paivitaTili();
+  await kirjauduUlos();
   ilmoita('Kirjauduttu ulos. Merkinnät jäivät tälle laitteelle.');
 });
 
 // Aiemmin kirjautunut: palautetaan istunto. Muuten Firebasea ei ladata lainkaan.
+// Salausavain on tallessa tällä laitteella, joten salauslausetta ei kysytä uudelleen.
 if (localStorage.getItem(PILVI_AVAIN)) {
   lataaPilvi()
     .then((p) => p.nykyinenKayttaja())
-    .then((k) => {
-      if (k) aloitaSynkronointi(k);
-      else localStorage.removeItem(PILVI_AVAIN);
+    .then(async (k) => {
+      if (!k) { localStorage.removeItem(PILVI_AVAIN); return; }
+      const raaka = tallennettuAvain(k.uid);
+      if (raaka) {
+        await pilvi.asetaAvain(raaka);
+        aloitaSynkronointi(k);
+      } else {
+        await yhdistaPilveen(pilvi, k); // esim. aiempi salaamaton versio: luodaan salauslause
+      }
     })
     .catch(() => {}); // ei verkkoa: jatketaan laitteen merkinnöillä
 }

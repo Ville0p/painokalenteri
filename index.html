@@ -66,7 +66,7 @@
           </button>
         </div>
         <div id="info" class="info-teksti" hidden>
-          <p>Ilman kirjautumista merkinnät tallentuvat vain tähän laitteeseen. <b>Tallenna</b> tekee niistä varmuuskopiotiedoston, ja <b>Lataa</b> tuo tiedoston merkinnät takaisin tai toiselle laitteelle.</p>
+          <p><b>Merkintäsi pysyvät vain sinulla, eikä niitä näe kukaan muu.</b> Ilman kirjautumista ne tallentuvat vain tähän laitteeseen. <b>Tallenna</b> tekee niistä varmuuskopiotiedoston, ja <b>Lataa</b> tuo tiedoston merkinnät takaisin tai toiselle laitteelle.</p>
           <details class="ohje">
             <summary>Mihin tiedosto tallentuu? <svg class="nuoli" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary>
             <p>Puhelimella Tallenna kysyy, minne tiedosto tallennetaan:</p>
@@ -91,7 +91,8 @@
             <p>Kun kirjaudut Google-tilillä, merkinnät tallentuvat myös pilveen ja pysyvät samoina kaikilla laitteillasi.</p>
             <ul>
               <li>Kirjautuminen on vapaaehtoista. Ilman sitä mitään ei lähetetä minnekään.</li>
-              <li>Merkintäsi näet vain sinä.</li>
+              <li><b>Merkintäsi ovat vain sinun.</b> Ne salataan tällä laitteella salauslauseellasi ennen kuin ne lähtevät pilveen. Pilvessä on vain lukukelvotonta salattua tekstiä, eikä sitä voi avata kukaan muu: ei Google, ei sovelluksen ylläpitäjä eikä muut käyttäjät. Ylläpitäjä näkee ainoastaan, millä sähköpostilla on kirjauduttu.</li>
+              <li>Salauslause kysytään ensimmäisellä kirjautumisella kullakin laitteella. Selaimesi voi ehdottaa sen ja muistaa sen puolestasi (Googlen tai Applen salasanojen hallinta), jolloin sitä ei tarvitse kirjoittaa. Sovellus ei lähetä lausetta minnekään, joten sitä ei voi palauttaa. Jos unohdat sen, voit aloittaa pilven alusta uudella lauseella; laitteella ja varmuuskopioissa olevat merkinnät säilyvät.</li>
               <li>Ensimmäisellä kerralla laitteen ja pilven merkinnät yhdistetään. Jos samalle päivälle on eri paino, saat valita, kumpi jää.</li>
               <li>Kun kirjaudut ulos, merkinnät jäävät myös laitteelle.</li>
             </ul>
@@ -135,9 +136,32 @@
     </form>
   </dialog>
 
+  <dialog id="salaus">
+    <form id="salaus-lomake" method="dialog">
+      <h3 id="salaus-otsikko">Luo salauslause</h3>
+      <p id="salaus-uusi" class="selite">Merkintäsi salataan tällä laitteella ennen kuin ne lähtevät pilveen, joten kukaan muu ei voi lukea niitä – ei myöskään sovelluksen ylläpitäjä. Napauta kenttää: selaimesi ehdottaa vahvaa salauslausetta ja tallentaa sen, jolloin se täyttyy muilla laitteilla itsestään. Voit myös keksiä oman.</p>
+      <p id="salaus-avaa" class="selite" hidden>Merkintäsi on salattu. Napauta kenttää, niin selaimesi täyttää tallentamasi salauslauseen, tai kirjoita se.</p>
+      <!-- Salasanojen hallinta liittää salauslauseen tähän tiliin -->
+      <input id="salaus-tunnus" class="piilo" type="email" autocomplete="username" tabindex="-1" aria-hidden="true">
+      <label for="salaus-lause">Salauslause</label>
+      <input id="salaus-lause" class="kentta" type="password" autocomplete="new-password">
+      <div id="salaus-toisto-rivi">
+        <label for="salaus-toisto">Salauslause uudelleen</label>
+        <input id="salaus-toisto" class="kentta" type="password" autocomplete="new-password">
+      </div>
+      <p id="salaus-virhe" class="virhe" role="alert" hidden></p>
+      <button id="salaus-unohdin" type="button" class="linkki" hidden>Unohdin salauslauseen</button>
+      <div class="napit">
+        <button id="salaus-peruuta" type="button" class="toissijainen">Peruuta</button>
+        <span class="vali"></span>
+        <button id="salaus-ok" type="submit">Luo</button>
+      </div>
+    </form>
+  </dialog>
+
   <dialog id="tili">
     <h3>Google-tili</h3>
-    <p class="selite">Kirjautunut tilillä <b id="tili-email"></b>. Merkinnät synkronoituvat kaikille laitteille, joilla olet kirjautunut samalla tilillä.</p>
+    <p class="selite">Kirjautunut tilillä <b id="tili-email"></b>. Merkinnät synkronoituvat salattuina kaikille laitteille, joilla olet kirjautunut samalla tilillä.</p>
     <p class="selite">Kun kirjaudut ulos, merkinnät jäävät myös tälle laitteelle.</p>
     <div class="napit">
       <button id="tili-ulos" type="button" class="toissijainen">Kirjaudu ulos</button>
