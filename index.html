@@ -11,22 +11,22 @@
 </head>
 <body>
   <header>
-    <h1>Painokalenteri</h1>
+    <h1 data-en="Weight Calendar">Painokalenteri</h1>
   </header>
 
   <main>
     <nav class="kuukausi">
-      <button id="edellinen" type="button" aria-label="Edellinen kuukausi">‹</button>
+      <button id="edellinen" type="button" aria-label="Edellinen kuukausi" data-en-aria="Previous month">‹</button>
       <h2 id="otsikko"></h2>
-      <button id="seuraava" type="button" aria-label="Seuraava kuukausi">›</button>
+      <button id="seuraava" type="button" aria-label="Seuraava kuukausi" data-en-aria="Next month">›</button>
     </nav>
 
-    <div class="taulukko" role="table" aria-label="Päivittäiset merkinnät">
+    <div class="taulukko" role="table" aria-label="Päivittäiset merkinnät" data-en-aria="Daily entries">
       <div class="rivi otsakkeet" role="row">
-        <span role="columnheader">Päivä</span>
-        <span role="columnheader" class="oikea">Paino</span>
-        <span role="columnheader" class="oikea">Muutos</span>
-        <span role="columnheader" class="keski">Liikunta</span>
+        <span role="columnheader" data-en="Day">Päivä</span>
+        <span role="columnheader" class="oikea" data-en="Weight">Paino</span>
+        <span role="columnheader" class="oikea" data-en="Change">Muutos</span>
+        <span role="columnheader" class="keski" data-en="Exercise">Liikunta</span>
       </div>
       <div id="lista" role="rowgroup"></div>
     </div>
@@ -36,32 +36,33 @@
     <details class="varmuuskopio">
       <summary>
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
-        Varmuuskopio
-        <span id="info-merkki" class="info-merkki" title="Sisältää ohjeet" aria-hidden="true">i</span>
+        <span data-en="Backup">Varmuuskopio</span>
+        <span id="info-merkki" class="info-merkki" title="Sisältää ohjeet" data-en-title="Includes help" aria-hidden="true">i</span>
         <svg class="nuoli" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
       </summary>
       <div class="kopiovalikko">
         <div class="kopionapit">
-          <button id="vie" type="button" aria-haspopup="menu" aria-expanded="false">Tallenna</button>
-          <button id="tuo" type="button">Lataa</button>
-          <button id="google" type="button" class="pyorea google" aria-label="Kirjaudu Google-tilillä">
+          <button id="vie" type="button" aria-haspopup="menu" aria-expanded="false" data-en="Save">Tallenna</button>
+          <button id="tuo" type="button" data-en="Load">Lataa</button>
+          <button id="google" type="button" class="pyorea google" aria-label="Kirjaudu Google-tilillä" data-en-aria="Sign in with Google">
             <svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
           </button>
-          <button id="info-nappi" type="button" class="info" aria-expanded="false" aria-controls="info" aria-label="Ohjeet">i</button>
+          <button id="info-nappi" type="button" class="info" aria-expanded="false" aria-controls="info" aria-label="Ohjeet" data-en-aria="Help">i</button>
+          <button id="kieli" type="button" class="pyorea kieli" aria-label="In English" title="In English" data-en-aria="Suomeksi" data-en-title="Suomeksi"></button>
         </div>
         <p id="tili-tila" class="tili-tila" hidden></p>
         <div id="tallenna-valikko" class="pikavalikko" role="menu" hidden>
           <button id="vie-laite" type="button" role="menuitem">
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
-            Tallenna laitteelle
+            <span data-en="Save to device">Tallenna laitteelle</span>
           </button>
           <button id="vie-jaa" type="button" role="menuitem">
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
-            Lähetä tai jaa…
+            <span data-en="Send or share…">Lähetä tai jaa…</span>
           </button>
           <button id="vie-tekoaly" type="button" role="menuitem">
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-            Tekoälylle…
+            <span data-en="For AI…">Tekoälylle…</span>
           </button>
         </div>
         <div id="info" class="info-teksti" hidden>
@@ -115,51 +116,51 @@
   </main>
 
   <dialog id="tekoaly" class="tekoaly">
-    <h3>Tekoälylle</h3>
+    <h3 data-en="For AI">Tekoälylle</h3>
     <fieldset class="jaksot">
-      <legend>Jakso</legend>
-      <label><input type="radio" name="jakso" value="30" checked> 30 päivää</label>
-      <label><input type="radio" name="jakso" value="90"> 3 kuukautta</label>
-      <label><input type="radio" name="jakso" value="kaikki"> Kaikki</label>
+      <legend data-en="Period">Jakso</legend>
+      <label><input type="radio" name="jakso" value="30" checked> <span data-en="30 days">30 päivää</span></label>
+      <label><input type="radio" name="jakso" value="90"> <span data-en="3 months">3 kuukautta</span></label>
+      <label><input type="radio" name="jakso" value="kaikki"> <span data-en="All">Kaikki</span></label>
     </fieldset>
-    <textarea id="tekoaly-teksti" readonly rows="10" aria-label="Kopioitava teksti"></textarea>
-    <p class="selite pieni">Teksti sisältää painotietosi. Jaa se vain palveluun, johon luotat.</p>
+    <textarea id="tekoaly-teksti" readonly rows="10" aria-label="Kopioitava teksti" data-en-aria="Text to copy"></textarea>
+    <p class="selite pieni" data-en="The text contains your weight data. Only share it with a service you trust.">Teksti sisältää painotietosi. Jaa se vain palveluun, johon luotat.</p>
     <p id="tekoaly-ilmoitus" class="ilmoitus" role="status" hidden></p>
     <div class="napit">
-      <button id="tekoaly-sulje" type="button" class="toissijainen">Sulje</button>
+      <button id="tekoaly-sulje" type="button" class="toissijainen" data-en="Close">Sulje</button>
       <span class="vali"></span>
-      <button id="tekoaly-kopioi" type="button" class="toissijainen">Kopioi</button>
+      <button id="tekoaly-kopioi" type="button" class="toissijainen" data-en="Copy">Kopioi</button>
       <button id="tekoaly-tiedosto" type="button">Tallenna tiedosto</button>
     </div>
   </dialog>
 
   <dialog id="ristiriidat">
-    <h3>Kummat painot jätetään?</h3>
+    <h3 data-en="Which weights to keep?">Kummat painot jätetään?</h3>
     <p id="ristiriita-teksti" class="selite"></p>
     <div class="napit valinnat">
-      <button id="ristiriita-laite" type="button">Pidä tämän laitteen painot</button>
+      <button id="ristiriita-laite" type="button" data-en="Keep this device's weights">Pidä tämän laitteen painot</button>
       <button id="ristiriita-uusi" type="button">Pidä pilven painot</button>
-      <button id="ristiriita-peruuta" type="button" class="toissijainen">Peruuta</button>
+      <button id="ristiriita-peruuta" type="button" class="toissijainen" data-en="Cancel">Peruuta</button>
     </div>
   </dialog>
 
   <dialog id="salaus">
     <form id="salaus-lomake" method="dialog">
       <h3 id="salaus-otsikko">Luo salauslause</h3>
-      <p id="salaus-uusi" class="selite">Merkintäsi salataan tällä laitteella ennen kuin ne lähtevät pilveen, joten kukaan muu ei voi lukea niitä – ei myöskään sovelluksen ylläpitäjä. Napauta kenttää: selaimesi ehdottaa vahvaa salauslausetta ja tallentaa sen, jolloin se täyttyy muilla laitteilla itsestään. Voit myös keksiä oman.</p>
-      <p id="salaus-avaa" class="selite" hidden>Merkintäsi on salattu. Napauta kenttää, niin selaimesi täyttää tallentamasi salauslauseen, tai kirjoita se.</p>
+      <p id="salaus-uusi" class="selite" data-en="Your entries are encrypted on this device before they go to the cloud, so nobody else can read them – not even the app's maintainer. Tap the field: your browser suggests a strong passphrase and saves it, so it fills in by itself on your other devices. You can also make up your own.">Merkintäsi salataan tällä laitteella ennen kuin ne lähtevät pilveen, joten kukaan muu ei voi lukea niitä – ei myöskään sovelluksen ylläpitäjä. Napauta kenttää: selaimesi ehdottaa vahvaa salauslausetta ja tallentaa sen, jolloin se täyttyy muilla laitteilla itsestään. Voit myös keksiä oman.</p>
+      <p id="salaus-avaa" class="selite" hidden data-en="Your entries are encrypted. Tap the field to let your browser fill in your saved passphrase, or type it.">Merkintäsi on salattu. Napauta kenttää, niin selaimesi täyttää tallentamasi salauslauseen, tai kirjoita se.</p>
       <!-- Salasanojen hallinta liittää salauslauseen tähän tiliin -->
       <input id="salaus-tunnus" class="piilo" type="email" autocomplete="username" tabindex="-1" aria-hidden="true">
-      <label for="salaus-lause">Salauslause</label>
+      <label for="salaus-lause" data-en="Passphrase">Salauslause</label>
       <input id="salaus-lause" class="kentta" type="password" autocomplete="new-password">
       <div id="salaus-toisto-rivi">
-        <label for="salaus-toisto">Salauslause uudelleen</label>
+        <label for="salaus-toisto" data-en="Passphrase again">Salauslause uudelleen</label>
         <input id="salaus-toisto" class="kentta" type="password" autocomplete="new-password">
       </div>
       <p id="salaus-virhe" class="virhe" role="alert" hidden></p>
-      <button id="salaus-unohdin" type="button" class="linkki" hidden>Unohdin salauslauseen</button>
+      <button id="salaus-unohdin" type="button" class="linkki" hidden data-en="I forgot my passphrase">Unohdin salauslauseen</button>
       <div class="napit">
-        <button id="salaus-peruuta" type="button" class="toissijainen">Peruuta</button>
+        <button id="salaus-peruuta" type="button" class="toissijainen" data-en="Cancel">Peruuta</button>
         <span class="vali"></span>
         <button id="salaus-ok" type="submit">Luo</button>
       </div>
@@ -167,30 +168,80 @@
   </dialog>
 
   <dialog id="tili">
-    <h3>Google-tili</h3>
-    <p class="selite">Kirjautunut tilillä <b id="tili-email"></b>. Merkinnät synkronoituvat salattuina kaikille laitteille, joilla olet kirjautunut samalla tilillä.</p>
-    <p class="selite">Kun kirjaudut ulos, merkinnät jäävät myös tälle laitteelle.</p>
+    <h3 data-en="Google account">Google-tili</h3>
+    <p class="selite"><span data-en="Signed in as">Kirjautunut tilillä</span> <b id="tili-email"></b>. <span data-en="Your entries sync, encrypted, to all devices where you are signed in with the same account.">Merkinnät synkronoituvat salattuina kaikille laitteille, joilla olet kirjautunut samalla tilillä.</span></p>
+    <p class="selite" data-en="When you sign out, your entries also stay on this device.">Kun kirjaudut ulos, merkinnät jäävät myös tälle laitteelle.</p>
     <div class="napit">
-      <button id="tili-ulos" type="button" class="toissijainen">Kirjaudu ulos</button>
+      <button id="tili-ulos" type="button" class="toissijainen" data-en="Sign out">Kirjaudu ulos</button>
       <span class="vali"></span>
-      <button id="tili-sulje" type="button">Sulje</button>
+      <button id="tili-sulje" type="button" data-en="Close">Sulje</button>
     </div>
   </dialog>
 
   <dialog id="ikkuna">
     <form id="lomake" method="dialog">
       <h3 id="paiva-otsikko"></h3>
-      <label for="paino">Paino (kg)</label>
-      <input id="paino" type="text" inputmode="decimal" autocomplete="off" placeholder="esim. 82,4">
-      <p id="virhe" class="virhe" hidden>Anna paino numerona, esim. 82,4.</p>
+      <label for="paino" data-en="Weight (kg)">Paino (kg)</label>
+      <input id="paino" type="text" inputmode="decimal" autocomplete="off" placeholder="esim. 82,4" data-en-placeholder="e.g. 82.4">
+      <p id="virhe" class="virhe" hidden data-en="Enter the weight as a number, e.g. 82.4.">Anna paino numerona, esim. 82,4.</p>
       <div class="napit">
-        <button id="poista" type="button" class="toissijainen">Poista</button>
+        <button id="poista" type="button" class="toissijainen" data-en="Delete">Poista</button>
         <span class="vali"></span>
-        <button id="peruuta" type="button" class="toissijainen">Peruuta</button>
-        <button id="tallenna" type="submit">Tallenna</button>
+        <button id="peruuta" type="button" class="toissijainen" data-en="Cancel">Peruuta</button>
+        <button id="tallenna" type="submit" data-en="Save">Tallenna</button>
       </div>
     </form>
   </dialog>
+
+  <!-- Kielinapin liput: näytetään sen kielen lippu, johon vaihdetaan -->
+  <template id="lippu-en"><svg viewBox="0 0 60 30" width="24" height="12" aria-hidden="true"><clipPath id="lippu-s"><path d="M0,0 v30 h60 v-30 z"/></clipPath><clipPath id="lippu-t"><path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z"/></clipPath><g clip-path="url(#lippu-s)"><path d="M0,0 v30 h60 v-30 z" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 L60,30 M60,0 L0,30" clip-path="url(#lippu-t)" stroke="#C8102E" stroke-width="4"/><path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/><path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/></g></svg></template>
+  <template id="lippu-fi"><svg viewBox="0 0 18 11" width="22" height="13" aria-hidden="true"><rect width="18" height="11" fill="#fff"/><rect x="5" width="3" height="11" fill="#003580"/><rect y="4" width="18" height="3" fill="#003580"/></svg></template>
+
+  <!-- Ohjeet englanniksi (korvaa #info-sisällön, kun kieli on englanti) -->
+  <template id="info-en">
+    <p><b>Your entries stay with you only, and nobody else can see them.</b> Without signing in, they are saved only on this device. <b>Save</b> makes a backup file of them, and <b>Load</b> brings the file's entries back or onto another device.</p>
+    <details class="ohje">
+      <summary>How should I weigh myself? <svg class="nuoli" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary>
+      <p>Always weigh yourself the same way, so the readings are comparable.</p>
+      <ul>
+        <li><b>In the morning</b> after using the toilet, before eating or drinking.</li>
+        <li><b>Without clothes</b> or always in the same light clothes.</li>
+        <li><b>On the same scale</b> on a level, hard floor, not on a rug.</li>
+      </ul>
+      <p>Weight naturally varies from day to day, by as much as 1–2 kg. Follow the trend over weeks, not a single reading.</p>
+      <p>Reliable information on healthy weight: <a href="https://www.nhs.uk/live-well/healthy-weight/" target="_blank" rel="noopener noreferrer">Healthy weight</a> (NHS). Free, no sign-in needed.</p>
+    </details>
+    <details class="ohje">
+      <summary>Where is the file saved? <svg class="nuoli" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary>
+      <p>On a phone, Save asks where to save the file:</p>
+      <ul>
+        <li><b>Save to device:</b> on Android to the Downloads folder; on iPhone, Safari asks for a location (e.g. Files). On a computer the file always goes to the downloads folder.</li>
+        <li><b>Send or share:</b> opens the phone's share menu. A good place is Google Drive, OneDrive or iCloud Drive, where Load finds the file directly. You can also email it to yourself.</li>
+      </ul>
+      <p>The file name includes the save date, e.g. <i>painot-2026-12-03.txt</i>.</p>
+      <p><b>iPhone:</b> Safari may delete the page's entries if the page is not opened for 7 days. Add the page to your Home Screen (Share → Add to Home Screen) to prevent this.</p>
+    </details>
+    <details class="ohje">
+      <summary>How do I share my entries with AI? <svg class="nuoli" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary>
+      <p>Makes a clear text file of your entries that you can attach to a chat in e.g. ChatGPT or Claude and ask whatever you like. On a phone you can share the file straight to the app. You can also copy the text, and it is fine to show to a doctor too.</p>
+      <ul>
+        <li>You choose the period and see the text before sharing it.</li>
+        <li>The text contains only dates, weights and exercise – no name or other identifying details.</li>
+        <li>The text contains your weight data. Only share it with a service you trust.</li>
+      </ul>
+    </details>
+    <details class="ohje">
+      <summary>What does the Google button do? <svg class="nuoli" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary>
+      <p>When you sign in with Google, your entries are also saved to the cloud and stay the same on all your devices.</p>
+      <ul>
+        <li>Signing in is optional. Without it, nothing is sent anywhere.</li>
+        <li><b>Your entries are yours only.</b> They are encrypted on this device with your passphrase before they go to the cloud. The cloud holds only unreadable encrypted text that nobody else can open: not Google, not the app's maintainer, and not other users. The maintainer only sees which email address has signed in.</li>
+        <li>The passphrase is asked the first time you sign in on each device. Your browser can suggest it and remember it for you (Google or Apple password manager), so you don't have to type it. The app never sends the passphrase anywhere, so it cannot be recovered. If you forget it, you can start the cloud over with a new passphrase; entries on your device and in backups are kept.</li>
+        <li>The first time, the entries on the device and in the cloud are merged. If some days have different weights, you choose with one button which weights to keep.</li>
+        <li>When you sign out, your entries also stay on the device.</li>
+      </ul>
+    </details>
+  </template>
 
   <script type="module" src="app.js"></script>
 </body>

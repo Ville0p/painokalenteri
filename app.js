@@ -6,10 +6,37 @@ const AVAIN = 'painokalenteri.painot';
 const LIIKUNTA_AVAIN = 'painokalenteri.liikunta';
 const PILVI_AVAIN = 'painokalenteri.pilvi'; // '1' = kirjautunut; vain silloin Firebase ladataan
 const SALAUS_AVAIN = 'painokalenteri.salaus'; // { uid, raaka }: salausavain, ettei lausetta kysytä joka kerta
-const KUUKAUDET = ['Tammikuu', 'Helmikuu', 'Maaliskuu', 'Huhtikuu', 'Toukokuu', 'Kesäkuu',
-  'Heinäkuu', 'Elokuu', 'Syyskuu', 'Lokakuu', 'Marraskuu', 'Joulukuu'];
-const VIIKONPAIVAT = ['Sunnuntai', 'Maanantai', 'Tiistai', 'Keskiviikko', 'Torstai', 'Perjantai', 'Lauantai'];
-const LYHYET = ['su', 'ma', 'ti', 'ke', 'to', 'pe', 'la'];
+const KIELI_AVAIN = 'painokalenteri.kieli'; // 'fi' tai 'en'
+
+// ---- Kieli: suomi tai englanti. tr('suomeksi', 'in English') valitsee tekstin. ----
+const KIELI = localStorage.getItem(KIELI_AVAIN) || 'fi'; // oletuksena suomi; lippunappi vaihtaa
+const EN = KIELI === 'en';
+const tr = (fi, en) => (EN ? en : fi);
+
+const KUUKAUDET = EN
+  ? ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+  : ['Tammikuu', 'Helmikuu', 'Maaliskuu', 'Huhtikuu', 'Toukokuu', 'Kesäkuu',
+    'Heinäkuu', 'Elokuu', 'Syyskuu', 'Lokakuu', 'Marraskuu', 'Joulukuu'];
+const LYHYET_KK = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const VIIKONPAIVAT = EN
+  ? ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+  : ['Sunnuntai', 'Maanantai', 'Tiistai', 'Keskiviikko', 'Torstai', 'Perjantai', 'Lauantai'];
+const LYHYET = EN ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] : ['su', 'ma', 'ti', 'ke', 'to', 'pe', 'la'];
+
+// HTML:n tekstit ovat suomeksi; englanniksi ne vaihdetaan data-en-määritteistä ja #info-en-pohjasta.
+function kaannaSivu() {
+  const lippu = document.getElementById(EN ? 'lippu-fi' : 'lippu-en');
+  document.getElementById('kieli').replaceChildren(lippu.content.cloneNode(true));
+  if (!EN) return;
+  document.documentElement.lang = 'en';
+  document.title = 'Weight Calendar';
+  for (const e of document.querySelectorAll('[data-en]')) e.textContent = e.dataset.en;
+  for (const e of document.querySelectorAll('[data-en-aria]')) e.setAttribute('aria-label', e.dataset.enAria);
+  for (const e of document.querySelectorAll('[data-en-title]')) e.title = e.dataset.enTitle;
+  for (const e of document.querySelectorAll('[data-en-placeholder]')) e.placeholder = e.dataset.enPlaceholder;
+  document.getElementById('info').replaceChildren(document.getElementById('info-en').content.cloneNode(true));
+}
+kaannaSivu();
 const PVM = /^\d{4}-\d{2}-\d{2}$/;
 
 let painot = lataa(AVAIN);
@@ -35,9 +62,13 @@ const kaksi = (n) => String(n).padStart(2, '0');
 const avain = (d) => `${d.getFullYear()}-${kaksi(d.getMonth() + 1)}-${kaksi(d.getDate())}`;
 const tanaan = () => avain(new Date());
 const paivays = (a) => { const [v, k, p] = a.split('-').map(Number); return new Date(v, k - 1, p); };
-const pvmTeksti = (a) => { const d = paivays(a); return `${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()}`; };
+const pvmTeksti = (a) => {
+  const d = paivays(a);
+  return EN ? `${d.getDate()} ${LYHYET_KK[d.getMonth()]} ${d.getFullYear()}` : `${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()}`;
+};
+const lyhytPvm = (p, kk) => (EN ? `${p} ${LYHYET_KK[kk]}` : `${p}.${kk + 1}.`);
 const pitkaPvm = (a) => `${VIIKONPAIVAT[paivays(a).getDay()]} ${pvmTeksti(a)}`;
-const muotoile = (kg) => kg.toLocaleString('fi-FI', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const muotoile = (kg) => kg.toLocaleString(EN ? 'en-GB' : 'fi-FI', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const pyorista = (kg) => Math.round(kg * 10) / 10;
 const etumerkki = (m) => (m > 0 ? '+' : m < 0 ? '−' : '±') + muotoile(Math.abs(m));
 
@@ -101,9 +132,9 @@ function piirra() {
     paiva.type = 'button';
     paiva.className = 'muokkaa';
     paiva.setAttribute('role', 'cell');
-    paiva.setAttribute('aria-label', `${VIIKONPAIVAT[pvm.getDay()]} ${p}.${kuukausi + 1}., muokkaa painoa`);
+    paiva.setAttribute('aria-label', `${VIIKONPAIVAT[pvm.getDay()]} ${lyhytPvm(p, kuukausi)}, ${tr('muokkaa painoa', 'edit weight')}`);
     const pv = document.createElement('b');
-    pv.textContent = `${p}.${kuukausi + 1}.`;
+    pv.textContent = lyhytPvm(p, kuukausi);
     const vp = document.createElement('span');
     vp.className = 'vp' + (pvm.getDay() % 6 === 0 ? ' vkl' : '');
     vp.textContent = VIIKONPAIVAT[pvm.getDay()];
@@ -131,7 +162,7 @@ function piirra() {
     nappi.type = 'button';
     nappi.className = 'liikunta';
     nappi.setAttribute('aria-pressed', String(!!liikunta[a]));
-    nappi.setAttribute('aria-label', `Liikunta ${p}.${kuukausi + 1}.`);
+    nappi.setAttribute('aria-label', `${tr('Liikunta', 'Exercise')} ${lyhytPvm(p, kuukausi)}`);
     nappi.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     nappi.addEventListener('click', () => kirjaa([['liikunta', a, liikunta[a] ? null : true]]));
     lk.append(nappi);
@@ -143,7 +174,7 @@ function piirra() {
   if (!lista.children.length) {
     const t = document.createElement('p');
     t.className = 'ei-paivia';
-    t.textContent = 'Tämä kuukausi ei ole vielä alkanut.';
+    t.textContent = tr('Tämä kuukausi ei ole vielä alkanut.', 'This month has not started yet.');
     lista.append(t);
   }
 
@@ -157,7 +188,7 @@ function piirraYhteenveto() {
   const osa = $('yhteenveto');
 
   if (!arvot.length && !liikuntaPaivia) {
-    osa.innerHTML = '<p>Ei merkintöjä tässä kuussa. Lisää paino napauttamalla päivää.</p>';
+    osa.innerHTML = `<p>${tr('Ei merkintöjä tässä kuussa. Lisää paino napauttamalla päivää.', 'No entries this month. Tap a day to add your weight.')}</p>`;
     return;
   }
 
@@ -165,14 +196,14 @@ function piirraYhteenveto() {
   if (arvot.length) {
     const t = tilastot(arvot);
     rivit.push(
-      ['Merkintöjä', `${arvot.length}`],
-      ['Keskiarvo', `${muotoile(t.ka)} kg`],
-      ['Pienin', `${muotoile(t.pienin)} kg`],
-      ['Suurin', `${muotoile(t.suurin)} kg`],
+      [tr('Merkintöjä', 'Entries'), `${arvot.length}`],
+      [tr('Keskiarvo', 'Average'), `${muotoile(t.ka)} kg`],
+      [tr('Pienin', 'Lowest'), `${muotoile(t.pienin)} kg`],
+      [tr('Suurin', 'Highest'), `${muotoile(t.suurin)} kg`],
     );
-    if (arvot.length > 1) rivit.push(['Muutos kuun aikana', `${etumerkki(t.muutos)} kg`]);
+    if (arvot.length > 1) rivit.push([tr('Muutos kuun aikana', 'Change this month'), `${etumerkki(t.muutos)} kg`]);
   }
-  rivit.push(['Liikuntapäiviä', `${liikuntaPaivia}`]);
+  rivit.push([tr('Liikuntapäiviä', 'Exercise days'), `${liikuntaPaivia}`]);
 
   const dl = document.createElement('dl');
   for (const [nimi, arvo] of rivit) {
@@ -278,9 +309,12 @@ async function jaaTiedosto(f, otsikko) {
 
 function varmuuskopio() {
   return tekstitiedosto('painot', JSON.stringify({
-    kuvaus: 'Painokalenterin varmuuskopio. "painot": päivämäärä (VVVV-KK-PP) ja paino kiloina, '
+    kuvaus: tr('Painokalenterin varmuuskopio. "painot": päivämäärä (VVVV-KK-PP) ja paino kiloina, '
       + 'enintään yksi merkintä päivässä. "liikunta": päivät, joina käyttäjä on oman arvionsa mukaan '
       + 'liikkunut tarpeeksi. Tiedosto palautetaan Painokalenterin Lataa-napilla.',
+    'Weight Calendar backup. "painot": date (YYYY-MM-DD) and weight in kilograms, at most one entry '
+      + 'per day. "liikunta": days on which the user, in their own view, exercised enough. '
+      + 'Restore the file with the Load button in Weight Calendar.'),
     sovellus: 'painokalenteri',
     versio: 1,
     tallennettu: new Date().toISOString(),
@@ -306,15 +340,15 @@ $('vie-laite').addEventListener('click', () => {
   suljeTallennusvalikko();
   const f = varmuuskopio();
   lataaTiedosto(f);
-  ilmoita(`Tallennettu tiedostoon ${f.name}.`);
+  ilmoita(tr(`Tallennettu tiedostoon ${f.name}.`, `Saved to ${f.name}.`));
 });
 $('vie-jaa').addEventListener('click', async () => {
   suljeTallennusvalikko();
   const f = varmuuskopio();
   try {
-    if (await jaaTiedosto(f, 'Painokalenterin varmuuskopio')) ilmoita(`Jaettu tiedosto ${f.name}.`);
+    if (await jaaTiedosto(f, tr('Painokalenterin varmuuskopio', 'Weight Calendar backup'))) ilmoita(tr(`Jaettu tiedosto ${f.name}.`, `Shared ${f.name}.`));
   } catch {
-    ilmoita('Jakaminen ei onnistunut. Kokeile Tallenna laitteelle.');
+    ilmoita(tr('Jakaminen ei onnistunut. Kokeile Tallenna laitteelle.', 'Sharing failed. Try Save to device.'));
   }
 });
 $('vie-tekoaly').addEventListener('click', () => { suljeTallennusvalikko(); avaaTekoaly(); });
@@ -337,14 +371,15 @@ $('tiedosto').addEventListener('change', async () => {
     if (d?.sovellus !== 'painokalenteri') throw new Error('muoto');
     data = lueKopio(d);
   } catch {
-    ilmoita('Tiedostoa ei voitu lukea. Valitse Painokalenterista tallennettu tiedosto.');
+    ilmoita(tr('Tiedostoa ei voitu lukea. Valitse Painokalenterista tallennettu tiedosto.', 'The file could not be read. Choose a file saved from Weight Calendar.'));
     return;
   }
   const muutokset = await yhdista(data, 'Tiedosto');
-  if (!muutokset) { ilmoita('Lataus peruttu, mitään ei muutettu.'); return; }
+  if (!muutokset) { ilmoita(tr('Lataus peruttu, mitään ei muutettu.', 'Loading cancelled, nothing was changed.')); return; }
   kirjaa(muutokset);
-  ilmoita(muutokset.length ? `Ladattu tiedostosta: ${muutokset.length} merkintää lisätty tai päivitetty.`
-    : 'Tiedostossa ei ollut uusia merkintöjä.');
+  ilmoita(muutokset.length
+    ? tr(`Ladattu tiedostosta: ${muutokset.length} merkintää lisätty tai päivitetty.`, `Loaded from file: ${muutokset.length} entries added or updated.`)
+    : tr('Tiedostossa ei ollut uusia merkintöjä.', 'The file had no new entries.'));
 });
 
 // Tarkistaa tiedoston (tai pilven datan) ja ottaa siitä vain kelvolliset merkinnät.
@@ -383,11 +418,13 @@ async function yhdista(uudet, lahde) {
 
 // Palauttaa 'laite' tai 'uusi', tai null, jos peruttiin.
 function kysyRistiriidat(maara, lahde) {
-  const paivaa = maara === 1 ? '1 päivälle' : `${maara} päivälle`;
-  const missa = lahde === 'Pilvi' ? 'pilvessä' : 'tiedostossa';
-  $('ristiriita-teksti').textContent = `${paivaa} on eri paino tällä laitteella ja ${missa}. `
-    + 'Valitse, kumman painot jäävät. Muut merkinnät yhdistetään.';
-  $('ristiriita-uusi').textContent = lahde === 'Pilvi' ? 'Pidä pilven painot' : 'Pidä tiedoston painot';
+  const onPilvi = lahde === 'Pilvi';
+  $('ristiriita-teksti').textContent = k(
+    `${maara} päivälle on eri paino tällä laitteella ja ${onPilvi ? 'pilvessä' : 'tiedostossa'}. `
+      + 'Valitse, kumman painot jäävät. Muut merkinnät yhdistetään.',
+    `${maara} ${maara === 1 ? 'day has' : 'days have'} a different weight on this device and in the ${onPilvi ? 'cloud' : 'file'}. `
+      + 'Choose which weights to keep. All other entries are merged.');
+  $('ristiriita-uusi').textContent = onPilvi ? tr('Pidä pilven painot', 'Keep cloud weights') : tr('Pidä tiedoston painot', 'Keep file weights');
   const ikkuna = $('ristiriidat');
   return new Promise((valmis) => {
     const valitse = (v) => { ikkuna.onclose = null; ikkuna.close(); valmis(v); };
@@ -417,31 +454,34 @@ function tekoalyTeksti(jakso) {
   const punnitut = paivat.filter((a) => painot[a] != null);
 
   const rivit = [
-    `Painokalenterin merkinnät ${pvmTeksti(alku)}–${pvmTeksti(loppu)}.`,
-    'Paino on kirjattu kiloina, enintään yksi merkintä päivässä. "Liikunta" tarkoittaa, että käyttäjä on oman arvionsa mukaan liikkunut sinä päivänä tarpeeksi.',
+    tr(`Painokalenterin merkinnät ${pvmTeksti(alku)}–${pvmTeksti(loppu)}.`, `Weight Calendar entries ${pvmTeksti(alku)}–${pvmTeksti(loppu)}.`),
+    tr('Paino on kirjattu kiloina, enintään yksi merkintä päivässä. "Liikunta" tarkoittaa, että käyttäjä on oman arvionsa mukaan liikkunut sinä päivänä tarpeeksi.',
+      'Weight is recorded in kilograms, at most one entry per day. "Exercise" means the user, in their own view, exercised enough that day.'),
     '',
   ];
   if (!paivat.length) {
-    rivit.push('Valitulla jaksolla ei ole merkintöjä.');
+    rivit.push(tr('Valitulla jaksolla ei ole merkintöjä.', 'There are no entries in the selected period.'));
     return rivit.join('\n');
   }
 
   if (punnitut.length) {
     const ensin = punnitut[0], viim = punnitut[punnitut.length - 1];
     const t = tilastot(punnitut.map((a) => painot[a]));
-    let y = `Yhteenveto: ${punnitut.length} punnitusta. Ensimmäinen ${muotoile(painot[ensin])} kg (${pvmTeksti(ensin)}), viimeisin ${muotoile(painot[viim])} kg (${pvmTeksti(viim)})`;
-    if (punnitut.length > 1) y += `, muutos ${etumerkki(t.muutos)} kg`;
-    y += `. Keskiarvo ${muotoile(t.ka)} kg, pienin ${muotoile(t.pienin)} kg, suurin ${muotoile(t.suurin)} kg.`;
+    let y = tr(`Yhteenveto: ${punnitut.length} punnitusta. Ensimmäinen ${muotoile(painot[ensin])} kg (${pvmTeksti(ensin)}), viimeisin ${muotoile(painot[viim])} kg (${pvmTeksti(viim)})`,
+      `Summary: ${punnitut.length} weigh-ins. First ${muotoile(painot[ensin])} kg (${pvmTeksti(ensin)}), latest ${muotoile(painot[viim])} kg (${pvmTeksti(viim)})`);
+    if (punnitut.length > 1) y += tr(`, muutos ${etumerkki(t.muutos)} kg`, `, change ${etumerkki(t.muutos)} kg`);
+    y += tr(`. Keskiarvo ${muotoile(t.ka)} kg, pienin ${muotoile(t.pienin)} kg, suurin ${muotoile(t.suurin)} kg.`,
+      `. Average ${muotoile(t.ka)} kg, lowest ${muotoile(t.pienin)} kg, highest ${muotoile(t.suurin)} kg.`);
     rivit.push(y);
   } else {
-    rivit.push('Yhteenveto: ei punnituksia tällä jaksolla.');
+    rivit.push(tr('Yhteenveto: ei punnituksia tällä jaksolla.', 'Summary: no weigh-ins in this period.'));
   }
-  rivit.push(`Liikuntapäiviä ${paivat.filter((a) => liikunta[a]).length}.`, '', 'Merkinnät:');
+  rivit.push(`${tr('Liikuntapäiviä', 'Exercise days')} ${paivat.filter((a) => liikunta[a]).length}.`, '', tr('Merkinnät:', 'Entries:'));
 
   for (const a of paivat) {
     const osat = [`${pvmTeksti(a)} ${LYHYET[paivays(a).getDay()]}`];
-    osat.push(painot[a] != null ? `${muotoile(painot[a])} kg` : 'ei punnitusta');
-    if (liikunta[a]) osat.push('liikunta ✓');
+    osat.push(painot[a] != null ? `${muotoile(painot[a])} kg` : tr('ei punnitusta', 'no weigh-in'));
+    if (liikunta[a]) osat.push(tr('liikunta ✓', 'exercise ✓'));
     rivit.push(osat.join(', '));
   }
   return rivit.join('\n');
@@ -454,7 +494,7 @@ function paivitaTekoalyTeksti() {
 function avaaTekoaly() {
   paivitaTekoalyTeksti();
   // Puhelimella tiedosto jaetaan jakovalikolla (esim. suoraan tekoälysovellukseen), muuten se ladataan.
-  $('tekoaly-tiedosto').textContent = voiJakaa() ? 'Jaa tiedosto…' : 'Tallenna tiedosto';
+  $('tekoaly-tiedosto').textContent = voiJakaa() ? tr('Jaa tiedosto…', 'Share file…') : tr('Tallenna tiedosto', 'Save file');
   $('tekoaly-ilmoitus').hidden = true;
   $('tekoaly').showModal();
 }
@@ -468,22 +508,22 @@ $('tekoaly-kopioi').addEventListener('click', async () => {
     $('tekoaly-teksti').select();
     document.execCommand('copy');
   }
-  ilmoita('Kopioitu. Liitä teksti haluamaasi palveluun ja kirjoita perään, mitä haluat kysyä.', 'tekoaly-ilmoitus');
+  ilmoita(tr('Kopioitu. Liitä teksti haluamaasi palveluun ja kirjoita perään, mitä haluat kysyä.', 'Copied. Paste the text into the service you want and add your question after it.'), 'tekoaly-ilmoitus');
 });
 
 $('tekoaly-tiedosto').addEventListener('click', async () => {
-  const f = tekstitiedosto('painokalenteri-tekoalylle', $('tekoaly-teksti').value);
+  const f = tekstitiedosto(tr('painokalenteri-tekoalylle', 'weight-calendar-for-ai'), $('tekoaly-teksti').value);
   if (!voiJakaa()) {
     lataaTiedosto(f);
-    ilmoita(`Tallennettu tiedostoon ${f.name}. Liitä se keskusteluun ja kirjoita, mitä haluat kysyä.`, 'tekoaly-ilmoitus');
+    ilmoita(tr(`Tallennettu tiedostoon ${f.name}. Liitä se keskusteluun ja kirjoita, mitä haluat kysyä.`, `Saved to ${f.name}. Attach it to a chat and write your question.`), 'tekoaly-ilmoitus');
     return;
   }
   try {
-    if (await jaaTiedosto(f, 'Painokalenterin merkinnät')) {
-      ilmoita('Jaettu. Kirjoita keskusteluun, mitä haluat kysyä.', 'tekoaly-ilmoitus');
+    if (await jaaTiedosto(f, tr('Painokalenterin merkinnät', 'Weight Calendar entries'))) {
+      ilmoita(tr('Jaettu. Kirjoita keskusteluun, mitä haluat kysyä.', 'Shared. Write your question in the chat.'), 'tekoaly-ilmoitus');
     }
   } catch {
-    ilmoita('Jakaminen ei onnistunut. Kokeile Kopioi-nappia.', 'tekoaly-ilmoitus');
+    ilmoita(tr('Jakaminen ei onnistunut. Kokeile Kopioi-nappia.', 'Sharing failed. Try the Copy button.'), 'tekoaly-ilmoitus');
   }
 });
 
@@ -515,9 +555,9 @@ async function lataaPilvi() {
 
 function paivitaTili() {
   $('google').classList.toggle('kirjautunut', !!kayttaja);
-  $('google').setAttribute('aria-label', kayttaja ? `Kirjautunut: ${kayttaja.email}` : 'Kirjaudu Google-tilillä');
+  $('google').setAttribute('aria-label', kayttaja ? `${tr('Kirjautunut', 'Signed in')}: ${kayttaja.email}` : tr('Kirjaudu Google-tilillä', 'Sign in with Google'));
   $('tili-tila').hidden = !kayttaja;
-  if (kayttaja) $('tili-tila').textContent = `Synkronoidaan tilille ${kayttaja.email}`;
+  if (kayttaja) $('tili-tila').textContent = `${tr('Synkronoidaan tilille', 'Syncing to')} ${kayttaja.email}`;
 }
 
 // Pilven muutokset (myös muilta laitteilta) korvaavat laitteen merkinnät.
@@ -531,7 +571,7 @@ function aloitaSynkronointi(k) {
     if (n !== kierros || !kayttaja) return;
     if (!d) { // salauslause vaihdettu toisella laitteella
       await kirjauduUlos();
-      ilmoita('Salauslause on vaihtunut. Kirjaudu uudelleen. Merkinnät jäivät tälle laitteelle.');
+      ilmoita(tr('Salauslause on vaihtunut. Kirjaudu uudelleen. Merkinnät jäivät tälle laitteelle.', 'The passphrase has changed. Please sign in again. Your entries stayed on this device.'));
       return;
     }
     const uudet = lueKopio(d);
@@ -558,13 +598,13 @@ function kysySalauslause(tila, avain, email) {
   const asetaTila = (t) => {
     tila = t;
     const uusi = t === 'uusi';
-    $('salaus-otsikko').textContent = uusi ? 'Luo salauslause' : 'Kirjoita salauslause';
+    $('salaus-otsikko').textContent = uusi ? tr('Luo salauslause', 'Create a passphrase') : tr('Kirjoita salauslause', 'Enter your passphrase');
     $('salaus-uusi').hidden = !uusi;
     $('salaus-avaa').hidden = uusi;
     $('salaus-unohdin').hidden = uusi;
     $('salaus-toisto-rivi').hidden = !uusi;
     $('salaus-lause').autocomplete = uusi ? 'new-password' : 'current-password';
-    $('salaus-ok').textContent = uusi ? 'Luo' : 'Avaa';
+    $('salaus-ok').textContent = uusi ? tr('Luo', 'Create') : tr('Avaa', 'Open');
     $('salaus-virhe').hidden = true;
     $('salaus-lause').value = $('salaus-toisto').value = '';
   };
@@ -574,8 +614,10 @@ function kysySalauslause(tila, avain, email) {
   return new Promise((valmis) => {
     let uusiAlusta = false;
     $('salaus-unohdin').onclick = () => {
-      if (!confirm('Pilveen tallennetut merkinnät poistetaan, ja luot uuden salauslauseen. '
-        + 'Tämän laitteen merkinnät säilyvät ja tallentuvat pilveen uudella lauseella. Jatketaanko?')) return;
+      if (!confirm(tr('Pilveen tallennetut merkinnät poistetaan, ja luot uuden salauslauseen. '
+        + 'Tämän laitteen merkinnät säilyvät ja tallentuvat pilveen uudella lauseella. Jatketaanko?',
+      'Your entries in the cloud will be deleted and you will create a new passphrase. '
+        + 'The entries on this device are kept and saved to the cloud with the new passphrase. Continue?'))) return;
       uusiAlusta = true;
       asetaTila('uusi');
       $('salaus-lause').focus();
@@ -584,11 +626,11 @@ function kysySalauslause(tila, avain, email) {
       e.preventDefault();
       const lause = $('salaus-lause').value;
       if (tila === 'uusi') {
-        if (lause.length < 8) { virhe('Salauslauseessa pitää olla vähintään 8 merkkiä.'); return; }
-        if (lause !== $('salaus-toisto').value) { virhe('Salauslauseet eivät täsmää.'); return; }
+        if (lause.length < 8) { virhe(tr('Salauslauseessa pitää olla vähintään 8 merkkiä.', 'The passphrase must be at least 8 characters.')); return; }
+        if (lause !== $('salaus-toisto').value) { virhe(tr('Salauslauseet eivät täsmää.', 'The passphrases do not match.')); return; }
       }
       $('salaus-ok').disabled = true;
-      $('salaus-ok').textContent = tila === 'uusi' ? 'Luodaan…' : 'Avataan…';
+      $('salaus-ok').textContent = tila === 'uusi' ? tr('Luodaan…', 'Creating…') : tr('Avataan…', 'Opening…');
       let tulos = null;
       try {
         if (tila === 'uusi') tulos = { ...(await pilvi.uusiAvain(lause)), uusi: true };
@@ -598,8 +640,8 @@ function kysySalauslause(tila, avain, email) {
         }
       } catch { /* käsitellään alla */ }
       $('salaus-ok').disabled = false;
-      $('salaus-ok').textContent = tila === 'uusi' ? 'Luo' : 'Avaa';
-      if (!tulos) { virhe(tila === 'uusi' ? 'Salauslauseen luonti ei onnistunut.' : 'Väärä salauslause.'); return; }
+      $('salaus-ok').textContent = tila === 'uusi' ? tr('Luo', 'Create') : tr('Avaa', 'Open');
+      if (!tulos) { virhe(tila === 'uusi' ? tr('Salauslauseen luonti ei onnistunut.', 'Creating the passphrase failed.') : tr('Väärä salauslause.', 'Wrong passphrase.')); return; }
       if (uusiAlusta) tulos.uusi = true;
       ikkuna.onclose = null;
       ikkuna.close();
@@ -619,7 +661,7 @@ async function yhdistaPilveen(p, k) {
   if (!salaus) {
     await p.ulos();
     localStorage.removeItem(PILVI_AVAIN);
-    ilmoita('Kirjautuminen peruttu, mitään ei muutettu.');
+    ilmoita(tr('Kirjautuminen peruttu, mitään ei muutettu.', 'Sign-in cancelled, nothing was changed.'));
     return;
   }
   await p.asetaAvain(salaus.raaka);
@@ -632,7 +674,7 @@ async function yhdistaPilveen(p, k) {
     if (!muutokset) {
       await p.ulos();
       localStorage.removeItem(PILVI_AVAIN);
-      ilmoita('Kirjautuminen peruttu, mitään ei muutettu.');
+      ilmoita(tr('Kirjautuminen peruttu, mitään ei muutettu.', 'Sign-in cancelled, nothing was changed.'));
       return;
     }
     kirjaa(muutokset, { pilveen: false });
@@ -640,13 +682,13 @@ async function yhdistaPilveen(p, k) {
   await p.kirjoitaKaikki(salaus.avain, { painot, liikunta });
   localStorage.setItem(SALAUS_AVAIN, JSON.stringify({ uid: k.uid, raaka: salaus.raaka }));
   aloitaSynkronointi(k);
-  ilmoita('Kirjautunut. Merkinnät synkronoituvat nyt salattuina kaikille laitteillesi.');
+  ilmoita(tr('Kirjautunut. Merkinnät synkronoituvat nyt salattuina kaikille laitteillesi.', 'Signed in. Your entries now sync, encrypted, to all your devices.'));
 }
 
 async function kirjaudu() {
   const p = await lataaPilvi();
   if (!p.kaytossa) {
-    ilmoita('Google-kirjautuminen ei ole vielä käytössä. Sitä ennen merkinnät siirtyvät tiedostolla.');
+    ilmoita(tr('Google-kirjautuminen ei ole vielä käytössä. Sitä ennen merkinnät siirtyvät tiedostolla.', 'Google sign-in is not available yet. Until then, move entries with a file.'));
     return;
   }
   let k;
@@ -654,9 +696,9 @@ async function kirjaudu() {
     k = await p.kirjaudu();
   } catch (e) {
     if (e?.code === 'auth/popup-blocked') {
-      ilmoita('Selain esti kirjautumisikkunan. Salli ponnahdusikkunat tälle sivulle ja yritä uudelleen.');
+      ilmoita(tr('Selain esti kirjautumisikkunan. Salli ponnahdusikkunat tälle sivulle ja yritä uudelleen.', 'The browser blocked the sign-in window. Allow pop-ups for this page and try again.'));
     } else if (e?.code !== 'auth/popup-closed-by-user' && e?.code !== 'auth/cancelled-popup-request') {
-      ilmoita('Kirjautuminen ei onnistunut. Yritä uudelleen.');
+      ilmoita(tr('Kirjautuminen ei onnistunut. Yritä uudelleen.', 'Sign-in failed. Please try again.'));
     }
     return;
   }
@@ -665,7 +707,7 @@ async function kirjaudu() {
   } catch {
     await p.ulos().catch(() => {});
     localStorage.removeItem(PILVI_AVAIN);
-    ilmoita('Pilveen yhdistäminen ei onnistunut. Yritä uudelleen.');
+    ilmoita(tr('Pilveen yhdistäminen ei onnistunut. Yritä uudelleen.', 'Connecting to the cloud failed. Please try again.'));
   }
 }
 
@@ -686,7 +728,7 @@ $('tili-sulje').addEventListener('click', () => $('tili').close());
 $('tili-ulos').addEventListener('click', async () => {
   $('tili').close();
   await kirjauduUlos();
-  ilmoita('Kirjauduttu ulos. Merkinnät jäivät tälle laitteelle.');
+  ilmoita(tr('Kirjauduttu ulos. Merkinnät jäivät tälle laitteelle.', 'Signed out. Your entries stayed on this device.'));
 });
 
 // Aiemmin kirjautunut: palautetaan istunto. Muuten Firebasea ei ladata lainkaan.
@@ -706,6 +748,12 @@ if (localStorage.getItem(PILVI_AVAIN)) {
     })
     .catch(() => {}); // ei verkkoa: jatketaan laitteen merkinnöillä
 }
+
+// Lippunappi vaihtaa kielen; valinta muistetaan tällä laitteella.
+$('kieli').addEventListener('click', () => {
+  localStorage.setItem(KIELI_AVAIN, EN ? 'fi' : 'en');
+  location.reload();
+});
 
 // Pyydetään selainta säilyttämään tiedot pysyvästi (ei siivota automaattisesti tilan loppuessa).
 navigator.storage?.persist?.().catch(() => {});

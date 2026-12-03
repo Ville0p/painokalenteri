@@ -308,6 +308,8 @@ dialog label { display: block; color: var(--harmaa); margin-bottom: 4px; }
   place-items: center;
 }
 .kopionapit button.google { background: #fff; }
+.kopionapit button.kieli { background: #fff; }
+.kopionapit button.kieli svg { border-radius: 2px; box-shadow: 0 0 0 1px rgba(0,0,0,.12); }
 .kopionapit button.google.kirjautunut { border: 2px solid #7cc79a; box-shadow: 0 0 0 2px var(--minttu); }
 .tili-tila { margin: 8px 0 0; font-size: 15px; color: var(--minttu-tumma); }
 .tili-tila::before { content: "☁ "; }

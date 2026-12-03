@@ -33,7 +33,7 @@ async function alusta() {
   ]);
   app = fa.initializeApp(ASETUKSET);
   auth = au.getAuth(app);
-  auth.languageCode = 'fi';
+  auth.languageCode = document.documentElement.lang; // fi tai en
   // Offline-välimuisti: muutokset odottavat verkkoa ja lähtevät, kun yhteys palaa.
   db = fs.initializeFirestore(app, {
     localCache: fs.persistentLocalCache({ tabManager: fs.persistentMultipleTabManager() }),
