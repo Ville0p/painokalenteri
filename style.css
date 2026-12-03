@@ -287,6 +287,10 @@ dialog label { display: block; color: var(--harmaa); margin-bottom: 4px; }
   text-align: left;
 }
 .pikavalikko button svg { color: var(--teema-tumma); flex: none; }
+.pikavalikko.oikealle { left: auto; right: 14px; min-width: 0; }
+.pikavalikko .lippu { display: inline-grid; flex: none; }
+.pikavalikko .lippu svg { border-radius: 2px; box-shadow: 0 0 0 1px rgba(0,0,0,.12); }
+.pikavalikko button[aria-current="true"] { font-weight: 700; background: var(--teema-haalea); }
 .pikavalikko button:hover, .pikavalikko button:active { background: var(--teema-haalea); }
 .kopionapit { display: flex; gap: 8px; align-items: center; }
 .kopionapit button {

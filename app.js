@@ -6,12 +6,17 @@ const AVAIN = 'painokalenteri.painot';
 const LIIKUNTA_AVAIN = 'painokalenteri.liikunta';
 const PILVI_AVAIN = 'painokalenteri.pilvi'; // '1' = kirjautunut; vain silloin Firebase ladataan
 const SALAUS_AVAIN = 'painokalenteri.salaus'; // { uid, raaka }: salausavain, ettei lausetta kysytä joka kerta
-const KIELI_AVAIN = 'painokalenteri.kieli'; // 'fi' tai 'en'
+const KIELI_AVAIN = 'painokalenteri.kieli'; // 'fi', 'en' (kg) tai 'us' (paunat)
 
-// ---- Kieli: suomi tai englanti. tr('suomeksi', 'in English') valitsee tekstin. ----
-const KIELI = localStorage.getItem(KIELI_AVAIN) || 'fi'; // oletuksena suomi; lippunappi vaihtaa
-const EN = KIELI === 'en';
+// ---- Kieli: suomi, englanti (kg) tai amerikanenglanti (paunat). tr('suomeksi', 'in English'). ----
+// Painot tallennetaan aina kiloina; paunat ovat vain näyttö- ja syöttöyksikkö.
+const KIELI = ['fi', 'en', 'us'].includes(localStorage.getItem(KIELI_AVAIN)) ? localStorage.getItem(KIELI_AVAIN) : 'fi';
+const EN = KIELI !== 'fi';
+const US = KIELI === 'us';
 const tr = (fi, en) => (EN ? en : fi);
+const YKS = US ? 'lb' : 'kg';
+const LB = 2.20462262;
+const LOKAALI = US ? 'en-US' : EN ? 'en-GB' : 'fi-FI';
 
 const KUUKAUDET = EN
   ? ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
@@ -25,8 +30,12 @@ const LYHYET = EN ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] : ['su', '
 
 // HTML:n tekstit ovat suomeksi; englanniksi ne vaihdetaan data-en-määritteistä ja #info-en-pohjasta.
 function kaannaSivu() {
-  const lippu = document.getElementById(EN ? 'lippu-fi' : 'lippu-en');
+  const lippu = document.getElementById(`lippu-${KIELI}`);
   document.getElementById('kieli').replaceChildren(lippu.content.cloneNode(true));
+  document.querySelector(`#kieli-valikko [data-kieli="${KIELI}"]`).setAttribute('aria-current', 'true');
+  for (const e of document.querySelectorAll('[data-lippu]')) {
+    e.replaceChildren(document.getElementById(`lippu-${e.dataset.lippu}`).content.cloneNode(true));
+  }
   if (!EN) return;
   document.documentElement.lang = 'en';
   document.title = 'Weight Calendar';
@@ -35,6 +44,16 @@ function kaannaSivu() {
   for (const e of document.querySelectorAll('[data-en-title]')) e.title = e.dataset.enTitle;
   for (const e of document.querySelectorAll('[data-en-placeholder]')) e.placeholder = e.dataset.enPlaceholder;
   document.getElementById('info').replaceChildren(document.getElementById('info-en').content.cloneNode(true));
+  if (US) { // paunat ja amerikkalainen terveyslähde
+    document.querySelector('label[for="paino"]').textContent = 'Weight (lb)';
+    document.getElementById('paino').placeholder = 'e.g. 180.4';
+    document.getElementById('virhe').textContent = 'Enter the weight as a number, e.g. 180.4.';
+    document.querySelector('#info .vaihtelu').textContent = '2–4 lb';
+    const linkki = document.querySelector('#info .terveyslinkki');
+    linkki.href = 'https://www.cdc.gov/healthy-weight-growth/losing-weight/index.html';
+    linkki.textContent = 'Steps for Losing Weight';
+    document.querySelector('#info .lahde').textContent = 'CDC';
+  }
 }
 kaannaSivu();
 const PVM = /^\d{4}-\d{2}-\d{2}$/;
@@ -64,20 +83,27 @@ const tanaan = () => avain(new Date());
 const paivays = (a) => { const [v, k, p] = a.split('-').map(Number); return new Date(v, k - 1, p); };
 const pvmTeksti = (a) => {
   const d = paivays(a);
+  if (US) return `${LYHYET_KK[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
   return EN ? `${d.getDate()} ${LYHYET_KK[d.getMonth()]} ${d.getFullYear()}` : `${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()}`;
 };
-const lyhytPvm = (p, kk) => (EN ? `${p} ${LYHYET_KK[kk]}` : `${p}.${kk + 1}.`);
-const pitkaPvm = (a) => `${VIIKONPAIVAT[paivays(a).getDay()]} ${pvmTeksti(a)}`;
-const muotoile = (kg) => kg.toLocaleString(EN ? 'en-GB' : 'fi-FI', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-const pyorista = (kg) => Math.round(kg * 10) / 10;
-const etumerkki = (m) => (m > 0 ? '+' : m < 0 ? '−' : '±') + muotoile(Math.abs(m));
+const lyhytPvm = (p, kk) => (US ? `${LYHYET_KK[kk]} ${p}` : EN ? `${p} ${LYHYET_KK[kk]}` : `${p}.${kk + 1}.`);
+const pitkaPvm = (a) => `${VIIKONPAIVAT[paivays(a).getDay()]}${US ? ',' : ''} ${pvmTeksti(a)}`;
+// Näytettävä paino (kg tai lb) yhden desimaalin tarkkuudella
+const yksikkoon = (kg) => Math.round((US ? kg * LB : kg) * 10) / 10;
+const luku = (x) => x.toLocaleString(LOKAALI, { minimumFractionDigits: 1, maximumFractionDigits: 1, useGrouping: false });
+const muotoile = (kg) => luku(yksikkoon(kg));
+// Muutos näyttöyksikössä (kahden näytetyn painon erotus)
+const ero = (kg, aiempi) => Math.round((yksikkoon(kg) - yksikkoon(aiempi)) * 10) / 10;
+const etumerkki = (m) => (m > 0 ? '+' : m < 0 ? '−' : '±') + luku(Math.abs(m));
+// Tallennus kiloina kahden desimaalin tarkkuudella, jotta paunoina syötetty arvo säilyy täsmälleen.
+const pyorista = (kg) => Math.round(kg * 100) / 100;
 
 function tilastot(arvot) {
   return {
     ka: arvot.reduce((s, x) => s + x, 0) / arvot.length,
     pienin: Math.min(...arvot),
     suurin: Math.max(...arvot),
-    muutos: pyorista(arvot[arvot.length - 1] - arvot[0]),
+    muutos: ero(arvot[arvot.length - 1], arvot[0]),
   };
 }
 
@@ -149,7 +175,7 @@ function piirra() {
     const muutosSolu = solu('', 'oikea');
     const i = punnitut.indexOf(a);
     if (kg != null && i > 0) {
-      const m = pyorista(kg - painot[punnitut[i - 1]]);
+      const m = ero(kg, painot[punnitut[i - 1]]);
       const lappu = document.createElement('span');
       lappu.className = 'lappu ' + (m > 0 ? 'ylos' : m < 0 ? 'alas' : 'sama');
       lappu.textContent = etumerkki(m);
@@ -197,11 +223,11 @@ function piirraYhteenveto() {
     const t = tilastot(arvot);
     rivit.push(
       [tr('Merkintöjä', 'Entries'), `${arvot.length}`],
-      [tr('Keskiarvo', 'Average'), `${muotoile(t.ka)} kg`],
-      [tr('Pienin', 'Lowest'), `${muotoile(t.pienin)} kg`],
-      [tr('Suurin', 'Highest'), `${muotoile(t.suurin)} kg`],
+      [tr('Keskiarvo', 'Average'), `${muotoile(t.ka)} ${YKS}`],
+      [tr('Pienin', 'Lowest'), `${muotoile(t.pienin)} ${YKS}`],
+      [tr('Suurin', 'Highest'), `${muotoile(t.suurin)} ${YKS}`],
     );
-    if (arvot.length > 1) rivit.push([tr('Muutos kuun aikana', 'Change this month'), `${etumerkki(t.muutos)} kg`]);
+    if (arvot.length > 1) rivit.push([tr('Muutos kuun aikana', 'Change this month'), `${etumerkki(t.muutos)} ${YKS}`]);
   }
   rivit.push([tr('Liikuntapäiviä', 'Exercise days'), `${liikuntaPaivia}`]);
 
@@ -232,7 +258,8 @@ function avaa(a) {
 $('lomake').addEventListener('submit', (e) => {
   e.preventDefault();
   const teksti = $('paino').value.replace(',', '.').replace(/\s/g, '');
-  const kg = Number(teksti);
+  const arvo = Number(teksti);
+  const kg = US ? arvo / LB : arvo;
   if (!teksti || !Number.isFinite(kg) || kg <= 0 || kg > 500) {
     $('virhe').hidden = false;
     return;
@@ -456,7 +483,7 @@ function tekoalyTeksti(jakso) {
   const rivit = [
     tr(`Painokalenterin merkinnät ${pvmTeksti(alku)}–${pvmTeksti(loppu)}.`, `Weight Calendar entries ${pvmTeksti(alku)}–${pvmTeksti(loppu)}.`),
     tr('Paino on kirjattu kiloina, enintään yksi merkintä päivässä. "Liikunta" tarkoittaa, että käyttäjä on oman arvionsa mukaan liikkunut sinä päivänä tarpeeksi.',
-      'Weight is recorded in kilograms, at most one entry per day. "Exercise" means the user, in their own view, exercised enough that day.'),
+      `Weight is recorded in ${US ? 'pounds' : 'kilograms'}, at most one entry per day. "Exercise" means the user, in their own view, exercised enough that day.`),
     '',
   ];
   if (!paivat.length) {
@@ -467,11 +494,11 @@ function tekoalyTeksti(jakso) {
   if (punnitut.length) {
     const ensin = punnitut[0], viim = punnitut[punnitut.length - 1];
     const t = tilastot(punnitut.map((a) => painot[a]));
-    let y = tr(`Yhteenveto: ${punnitut.length} punnitusta. Ensimmäinen ${muotoile(painot[ensin])} kg (${pvmTeksti(ensin)}), viimeisin ${muotoile(painot[viim])} kg (${pvmTeksti(viim)})`,
-      `Summary: ${punnitut.length} weigh-ins. First ${muotoile(painot[ensin])} kg (${pvmTeksti(ensin)}), latest ${muotoile(painot[viim])} kg (${pvmTeksti(viim)})`);
-    if (punnitut.length > 1) y += tr(`, muutos ${etumerkki(t.muutos)} kg`, `, change ${etumerkki(t.muutos)} kg`);
-    y += tr(`. Keskiarvo ${muotoile(t.ka)} kg, pienin ${muotoile(t.pienin)} kg, suurin ${muotoile(t.suurin)} kg.`,
-      `. Average ${muotoile(t.ka)} kg, lowest ${muotoile(t.pienin)} kg, highest ${muotoile(t.suurin)} kg.`);
+    let y = tr(`Yhteenveto: ${punnitut.length} punnitusta. Ensimmäinen ${muotoile(painot[ensin])} ${YKS} (${pvmTeksti(ensin)}), viimeisin ${muotoile(painot[viim])} ${YKS} (${pvmTeksti(viim)})`,
+      `Summary: ${punnitut.length} weigh-ins. First ${muotoile(painot[ensin])} ${YKS} (${pvmTeksti(ensin)}), latest ${muotoile(painot[viim])} ${YKS} (${pvmTeksti(viim)})`);
+    if (punnitut.length > 1) y += tr(`, muutos ${etumerkki(t.muutos)} ${YKS}`, `, change ${etumerkki(t.muutos)} ${YKS}`);
+    y += tr(`. Keskiarvo ${muotoile(t.ka)} ${YKS}, pienin ${muotoile(t.pienin)} ${YKS}, suurin ${muotoile(t.suurin)} ${YKS}.`,
+      `. Average ${muotoile(t.ka)} ${YKS}, lowest ${muotoile(t.pienin)} ${YKS}, highest ${muotoile(t.suurin)} ${YKS}.`);
     rivit.push(y);
   } else {
     rivit.push(tr('Yhteenveto: ei punnituksia tällä jaksolla.', 'Summary: no weigh-ins in this period.'));
@@ -480,7 +507,7 @@ function tekoalyTeksti(jakso) {
 
   for (const a of paivat) {
     const osat = [`${pvmTeksti(a)} ${LYHYET[paivays(a).getDay()]}`];
-    osat.push(painot[a] != null ? `${muotoile(painot[a])} kg` : tr('ei punnitusta', 'no weigh-in'));
+    osat.push(painot[a] != null ? `${muotoile(painot[a])} ${YKS}` : tr('ei punnitusta', 'no weigh-in'));
     if (liikunta[a]) osat.push(tr('liikunta ✓', 'exercise ✓'));
     rivit.push(osat.join(', '));
   }
@@ -750,12 +777,28 @@ if (localStorage.getItem(PILVI_AVAIN)) {
 }
 
 // Lippunappi vaihtaa kielen; valinta muistetaan tällä laitteella.
-// Sivu ladataan uudelleen, mutta Varmuuskopio-valikko, ohjeet ja vierityskohta pysyvät ennallaan.
-$('kieli').addEventListener('click', () => {
-  localStorage.setItem(KIELI_AVAIN, EN ? 'fi' : 'en');
-  sessionStorage.setItem('painokalenteri.nakyma', JSON.stringify({ ohjeet: !$('info').hidden, y: scrollY }));
-  location.reload();
+// Lippunappi avaa kielivalikon. Sivu ladataan uudelleen, mutta Varmuuskopio-valikko,
+// ohjeet ja vierityskohta pysyvät ennallaan.
+$('kieli').addEventListener('click', (e) => {
+  e.stopPropagation();
+  suljeTallennusvalikko();
+  const auki = $('kieli-valikko').hidden;
+  $('kieli-valikko').hidden = !auki;
+  $('kieli').setAttribute('aria-expanded', String(auki));
 });
+for (const b of document.querySelectorAll('#kieli-valikko [data-kieli]')) {
+  b.addEventListener('click', () => {
+    $('kieli-valikko').hidden = true;
+    if (b.dataset.kieli === KIELI) return;
+    localStorage.setItem(KIELI_AVAIN, b.dataset.kieli);
+    sessionStorage.setItem('painokalenteri.nakyma', JSON.stringify({ ohjeet: !$('info').hidden, y: scrollY }));
+    location.reload();
+  });
+}
+document.addEventListener('click', (e) => {
+  if (!$('kieli-valikko').hidden && !$('kieli-valikko').contains(e.target)) $('kieli-valikko').hidden = true;
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('kieli-valikko').hidden = true; });
 try {
   const n = JSON.parse(sessionStorage.getItem('painokalenteri.nakyma'));
   sessionStorage.removeItem('painokalenteri.nakyma');

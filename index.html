@@ -48,7 +48,7 @@
             <svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
           </button>
           <button id="info-nappi" type="button" class="info" aria-expanded="false" aria-controls="info" aria-label="Ohjeet" data-en-aria="Help">i</button>
-          <button id="kieli" type="button" class="pyorea kieli" aria-label="In English" title="In English" data-en-aria="Suomeksi" data-en-title="Suomeksi"></button>
+          <button id="kieli" type="button" class="pyorea kieli" aria-haspopup="menu" aria-expanded="false" aria-label="Kieli – Language" title="Kieli – Language"></button>
         </div>
         <p id="tili-tila" class="tili-tila" hidden></p>
         <div id="tallenna-valikko" class="pikavalikko" role="menu" hidden>
@@ -64,6 +64,11 @@
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
             <span data-en="For AI…">Tekoälylle…</span>
           </button>
+        </div>
+        <div id="kieli-valikko" class="pikavalikko oikealle" role="menu" hidden>
+          <button type="button" role="menuitem" data-kieli="fi" lang="fi"><span class="lippu" data-lippu="fi"></span>Suomi</button>
+          <button type="button" role="menuitem" data-kieli="en" lang="en"><span class="lippu" data-lippu="en"></span>English (UK) · kg</button>
+          <button type="button" role="menuitem" data-kieli="us" lang="en"><span class="lippu" data-lippu="us"></span>English (US) · lb</button>
         </div>
         <div id="info" class="info-teksti" hidden>
           <p><b>Merkintäsi pysyvät vain sinulla, eikä niitä näe kukaan muu.</b> Ilman kirjautumista ne tallentuvat vain tähän laitteeseen. <b>Tallenna</b> tekee niistä varmuuskopiotiedoston, ja <b>Lataa</b> tuo tiedoston merkinnät takaisin tai toiselle laitteelle.</p>
@@ -193,8 +198,9 @@
     </form>
   </dialog>
 
-  <!-- Kielinapin liput: näytetään sen kielen lippu, johon vaihdetaan -->
+  <!-- Kielivalikon liput -->
   <template id="lippu-en"><svg viewBox="0 0 60 30" width="24" height="12" aria-hidden="true"><clipPath id="lippu-s"><path d="M0,0 v30 h60 v-30 z"/></clipPath><clipPath id="lippu-t"><path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z"/></clipPath><g clip-path="url(#lippu-s)"><path d="M0,0 v30 h60 v-30 z" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 L60,30 M60,0 L0,30" clip-path="url(#lippu-t)" stroke="#C8102E" stroke-width="4"/><path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/><path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/></g></svg></template>
+  <template id="lippu-us"><svg viewBox="0 0 19 10" width="24" height="13" aria-hidden="true"><rect width="19" height="10" fill="#fff"/><path d="M0 0.38h19M0 1.92h19M0 3.46h19M0 5h19M0 6.54h19M0 8.08h19M0 9.62h19" stroke="#B22234" stroke-width="0.77"/><rect width="7.6" height="5.38" fill="#3C3B6E"/></svg></template>
   <template id="lippu-fi"><svg viewBox="0 0 18 11" width="22" height="13" aria-hidden="true"><rect width="18" height="11" fill="#fff"/><rect x="5" width="3" height="11" fill="#003580"/><rect y="4" width="18" height="3" fill="#003580"/></svg></template>
 
   <!-- Ohjeet englanniksi (korvaa #info-sisällön, kun kieli on englanti) -->
@@ -208,8 +214,8 @@
         <li><b>Without clothes</b> or always in the same light clothes.</li>
         <li><b>On the same scale</b> on a level, hard floor, not on a rug.</li>
       </ul>
-      <p>Weight naturally varies from day to day, by as much as 1–2 kg. Follow the trend over weeks, not a single reading.</p>
-      <p>Reliable information on healthy weight: <a href="https://www.nhs.uk/live-well/healthy-weight/" target="_blank" rel="noopener noreferrer">Healthy weight</a> (NHS). Free, no sign-in needed.</p>
+      <p>Weight naturally varies from day to day, by as much as <span class="vaihtelu">1–2 kg</span>. Follow the trend over weeks, not a single reading.</p>
+      <p>Reliable information on healthy weight: <a class="terveyslinkki" href="https://www.nhs.uk/live-well/healthy-weight/" target="_blank" rel="noopener noreferrer">Healthy weight</a> (<span class="lahde">NHS</span>). Free, no sign-in needed.</p>
     </details>
     <details class="ohje">
       <summary>Where is the file saved? <svg class="nuoli" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary>
