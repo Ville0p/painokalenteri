@@ -10,7 +10,20 @@ const KIELI_AVAIN = 'painokalenteri.kieli'; // 'fi', 'en' (kg) tai 'us' (paunat)
 
 // ---- Kieli: suomi, englanti (kg) tai amerikanenglanti (paunat). tr('suomeksi', 'in English'). ----
 // Painot tallennetaan aina kiloina; paunat ovat vain näyttö- ja syöttöyksikkö.
-const KIELI = ['fi', 'en', 'us'].includes(localStorage.getItem(KIELI_AVAIN)) ? localStorage.getItem(KIELI_AVAIN) : 'fi';
+// Ensimmäisellä kerralla kieli arvataan laitteen aikavyöhykkeestä ja kielestä (mitään ei lähetetä minnekään).
+// Lipusta valittu kieli muistetaan ja ohittaa arvauksen.
+function arvaaKieli() {
+  let vyohyke = '';
+  try { vyohyke = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { /* ei tietoa */ }
+  const kielet = (navigator.languages || [navigator.language || '']).map((x) => x.toLowerCase());
+  if (vyohyke === 'Europe/Helsinki' || vyohyke === 'Europe/Mariehamn' || kielet.some((x) => x.startsWith('fi'))) return 'fi';
+  if (US_VYOHYKKEET.test(vyohyke)) return 'us';
+  return 'en';
+}
+// Yhdysvaltain aikavyöhykkeet (mantere, Alaska, Havaiji)
+const US_VYOHYKKEET = /^(America\/(New_York|Detroit|Chicago|Denver|Phoenix|Boise|Los_Angeles|Anchorage|Juneau|Sitka|Metlakatla|Yakutat|Nome|Adak|Menominee|Indiana\/.+|Kentucky\/.+|North_Dakota\/.+)|Pacific\/Honolulu)$/;
+const tallennettuKieli = localStorage.getItem(KIELI_AVAIN);
+const KIELI = ['fi', 'en', 'us'].includes(tallennettuKieli) ? tallennettuKieli : arvaaKieli();
 const EN = KIELI !== 'fi';
 const US = KIELI === 'us';
 const tr = (fi, en) => (EN ? en : fi);
