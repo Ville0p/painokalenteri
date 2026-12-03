@@ -750,10 +750,22 @@ if (localStorage.getItem(PILVI_AVAIN)) {
 }
 
 // Lippunappi vaihtaa kielen; valinta muistetaan tällä laitteella.
+// Sivu ladataan uudelleen, mutta Varmuuskopio-valikko, ohjeet ja vierityskohta pysyvät ennallaan.
 $('kieli').addEventListener('click', () => {
   localStorage.setItem(KIELI_AVAIN, EN ? 'fi' : 'en');
+  sessionStorage.setItem('painokalenteri.nakyma', JSON.stringify({ ohjeet: !$('info').hidden, y: scrollY }));
   location.reload();
 });
+try {
+  const n = JSON.parse(sessionStorage.getItem('painokalenteri.nakyma'));
+  sessionStorage.removeItem('painokalenteri.nakyma');
+  if (n) {
+    document.querySelector('.varmuuskopio').open = true;
+    naytaOhjeet(n.ohjeet);
+    history.scrollRestoration = 'manual';
+    requestAnimationFrame(() => scrollTo(0, n.y));
+  }
+} catch { /* ei tallennettua näkymää */ }
 
 // Pyydetään selainta säilyttämään tiedot pysyvästi (ei siivota automaattisesti tilan loppuessa).
 navigator.storage?.persist?.().catch(() => {});
