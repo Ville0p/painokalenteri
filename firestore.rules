@@ -1,0 +1,16 @@
+rules_version = '2';
+
+// Painokalenteri: jokainen kirjautunut käyttäjä näkee ja muokkaa vain omaa dokumenttiaan.
+// Julkaistaan käsin: Firebase-konsoli → Firestore Database → Rules → liitä → Publish.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /kayttajat/{uid} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['painot', 'liikunta', 'muokattu'])
+        && request.resource.data.painot is map
+        && request.resource.data.liikunta is map
+        && request.resource.data.muokattu == request.time;
+    }
+  }
+}
